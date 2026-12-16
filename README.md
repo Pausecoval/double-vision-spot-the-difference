@@ -28,9 +28,12 @@ node serve.ts
 
 ### Levels
 
-1. **Harbor Morning** — a seaside town with a lighthouse, sailboat and beach.
-2. **Pinewood Dusk** — a forest campsite at sunset with string lights.
-3. **Aurora Village** — a snowy night village under the northern lights.
+1. **Sakura Tea Garden** — a spring garden with a tea house, koi pond,
+   arched bridge and a cat that may or may not be on the steps.
+2. **Desert Market at Dusk** — string lanterns, striped awnings, clay pots,
+   a hanging rug and one patient camel under a purple-orange sky.
+3. **Coral Reef Dive** — a yellow submarine, a sea turtle, jellyfish and a
+   treasure chest that may already be open.
 
 ### Keyboard
 

@@ -1,186 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Double Vision — Spot the Difference</title>
 <style>
   :root{
-    --bg:#0d1b2e; --bg2:#12283f; --card:#16293f; --card2:#1b324e;
-    --ink:#eef6ff; --muted:#9db8d2; --accent:#ffb703; --accent2:#2ec4b6;
-    --good:#37d67a; --bad:#ff5d5d; --line:rgba(255,255,255,.12);
-    --radius:18px; --shadow:0 18px 44px rgba(0,0,0,.42);
+    --ink:#1d2440; --paper:#fff8ec; --accent:#e8546d; --accent2:#1f9d8f;
+    --gold:#f2b544; --card:#ffffff; --muted:#6b7194;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
   body{
-    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color:var(--ink);
     background:
-      radial-gradient(1100px 520px at 12% -10%, rgba(46,196,182,.20), transparent 60%),
-      radial-gradient(900px 500px at 95% 0%, rgba(255,183,3,.14), transparent 55%),
-      linear-gradient(180deg,var(--bg),var(--bg2));
-    color:var(--ink); min-height:100vh; padding:22px 18px 30px;
+      radial-gradient(1100px 520px at 12% -10%, #ffe3ec 0%, transparent 60%),
+      radial-gradient(1000px 560px at 92% -6%, #d7f3ee 0%, transparent 55%),
+      linear-gradient(180deg,#fdf3e3 0%,#f7ead2 55%,#f1dfc2 100%);
+    min-height:100%; padding:18px 22px 26px;
   }
-  .wrap{max-width:1560px;margin:0 auto}
-  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
-  .logo{width:54px;height:54px;flex:0 0 auto}
-  h1{font-size:32px;margin:0;letter-spacing:.4px;line-height:1.05}
-  h1 .thin{color:var(--accent)}
-  .tagline{color:var(--muted);margin:3px 0 0;font-size:15px}
-  .spacer{flex:1}
-  .levels{display:flex;gap:8px;flex-wrap:wrap}
-  .level-btn{
-    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);
-    color:var(--ink);padding:10px 16px;border-radius:999px;font-size:15px;font-weight:600;
-    cursor:pointer;transition:all .15s ease;
+  .wrap{max-width:1280px; margin:0 auto;}
+  header{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap;}
+  .title{display:flex; align-items:center; gap:14px;}
+  .logo{width:54px;height:54px;flex:0 0 auto;filter:drop-shadow(0 4px 8px rgba(29,36,64,.25));}
+  h1{font-size:34px; letter-spacing:.5px; line-height:1;}
+  h1 .pink{color:var(--accent);} h1 .teal{color:var(--accent2);}
+  .tagline{color:var(--muted); font-size:14.5px; margin-top:5px;}
+  .levels{display:flex; gap:8px; flex-wrap:wrap;}
+  .lvl-btn{
+    border:2px solid #e3d3b4; background:var(--card); color:var(--ink);
+    padding:9px 15px; border-radius:999px; font-size:14px; font-weight:700;
+    cursor:pointer; transition:all .15s; box-shadow:0 2px 0 #e3d3b4;
   }
-  .level-btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
-  .level-btn.active{background:var(--accent);border-color:var(--accent);color:#231a00}
-  .level-btn .done{color:var(--good);margin-left:6px}
-  .level-btn.active .done{color:#0c5a2c}
+  .lvl-btn:hover{transform:translateY(-1px);}
+  .lvl-btn.active{background:var(--ink); color:#fff; border-color:var(--ink); box-shadow:0 3px 0 rgba(29,36,64,.35);}
+  .lvl-btn .done{color:var(--gold);}
   .hud{
-    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
-    background:linear-gradient(180deg,var(--card2),var(--card));
-    border:1px solid var(--line);border-radius:var(--radius);
-    padding:12px 16px;box-shadow:var(--shadow);margin-bottom:14px;
+    margin-top:16px; background:rgba(255,255,255,.82); border:1.5px solid #ecd9b8;
+    border-radius:16px; padding:12px 16px; display:flex; align-items:center;
+    gap:10px; flex-wrap:wrap; box-shadow:0 6px 18px rgba(120,90,40,.10);
   }
+  .scene-name{font-size:19px; font-weight:800; margin-right:2px;}
+  .scene-sub{font-size:12.5px; color:var(--muted); font-weight:600;}
   .chip{
-    display:flex;align-items:baseline;gap:8px;background:rgba(0,0,0,.24);
-    border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:118px;
+    display:flex; align-items:center; gap:7px; background:var(--paper);
+    border:1.5px solid #ecd9b8; border-radius:999px; padding:6px 13px;
+    font-size:14.5px; font-weight:700; min-width:94px; justify-content:center;
+    position:relative;
   }
-  .chip .k{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
-  .chip .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-  .chip .v small{font-size:14px;color:var(--muted);font-weight:600}
-  .chip.remain .v{color:var(--accent)}
-  .progress{flex:1;min-width:180px}
-  .progress .bar{height:12px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;border:1px solid var(--line)}
-  .progress .fill{height:100%;width:0%;border-radius:999px;
-    background:linear-gradient(90deg,var(--accent2),var(--good));transition:width .45s ease}
-  .progress .cap{font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:.4px}
+  .chip small{font-size:10.5px; letter-spacing:1px; color:var(--muted); font-weight:800;}
+  .chip .big{font-size:17px; font-variant-numeric:tabular-nums;}
+  .chip.remain{background:#ffe9ee; border-color:#f6c3cf;}
+  .chip.remain .big{color:var(--accent); font-size:19px;}
+  .penalty{
+    position:absolute; right:6px; top:-14px; color:var(--accent); font-size:13px;
+    font-weight:900; opacity:0; pointer-events:none;
+  }
+  .penalty.show{animation:rise 1.1s ease-out forwards;}
+  @keyframes rise{0%{opacity:0; transform:translateY(6px);}25%{opacity:1;}100%{opacity:0; transform:translateY(-14px);}}
+  .spacer{flex:1;}
   .btn{
-    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.07);
-    color:var(--ink);padding:11px 18px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;
-    transition:all .15s ease;
+    border:none; cursor:pointer; font-weight:800; font-size:14.5px;
+    padding:10px 18px; border-radius:999px; transition:all .15s; color:#fff;
   }
-  .btn:hover{background:rgba(255,255,255,.14)}
-  .btn.primary{background:var(--accent2);border-color:var(--accent2);color:#04302b}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media (max-width:900px){.panels{grid-template-columns:1fr}}
-  figure.panel{
-    margin:0;background:linear-gradient(180deg,var(--card2),var(--card));
-    border:1px solid var(--line);border-radius:var(--radius);padding:12px;
-    box-shadow:var(--shadow);position:relative;
+  .btn:hover{transform:translateY(-1px); filter:brightness(1.06);}
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+  .btn-hint{background:linear-gradient(135deg,#f2b544,#e8893a); box-shadow:0 3px 0 #b96a24;}
+  .btn-ghost{background:#fff; color:var(--ink); border:2px solid #e3d3b4; box-shadow:0 3px 0 #e3d3b4;}
+  .dots{display:flex; gap:6px; align-items:center;}
+  .dot{width:15px;height:15px;border-radius:50%;border:2.5px solid #d9c49a;background:#fff;transition:all .25s;}
+  .dot.on{background:var(--accent2); border-color:var(--accent2); transform:scale(1.15);}
+  .progress{height:9px; background:#eee0c4; border-radius:99px; margin-top:12px; overflow:hidden;}
+  .progress > div{height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,var(--accent2),#37c8a3,var(--gold)); transition:width .45s cubic-bezier(.2,.9,.3,1.2);}
+  .boards{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px;}
+  .board{background:var(--card); border-radius:18px; padding:10px 10px 12px;
+    box-shadow:0 12px 30px rgba(90,65,25,.16); border:1.5px solid #ecd9b8;}
+  .board-head{display:flex; justify-content:space-between; align-items:center; padding:2px 6px 9px;}
+  .board-head .name{font-weight:900; letter-spacing:2.5px; font-size:13px;}
+  .board-head .name.a{color:var(--accent2);} .board-head .name.b{color:var(--accent);}
+  .board-head .kbd-hint{font-size:11.5px; color:var(--muted); font-weight:600;}
+  .stage{position:relative; border-radius:12px; overflow:hidden; aspect-ratio:4/3;
+    cursor:crosshair; outline:none; background:#cfe8f5;}
+  .stage:focus-visible{box-shadow:0 0 0 3px var(--gold);}
+  .stage svg{display:block; width:100%; height:100%;}
+  .stage.shake{animation:shake .38s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}45%{transform:translateX(6px);}70%{transform:translateX(-4px);}88%{transform:translateX(3px);}}
+  .marker{
+    position:absolute; border:3.5px solid #22c55e; border-radius:50%;
+    transform:translate(-50%,-50%); pointer-events:none;
+    box-shadow:0 0 0 2.5px rgba(255,255,255,.9), 0 0 18px rgba(34,197,94,.75), inset 0 0 14px rgba(34,197,94,.25);
+    animation:pop .45s cubic-bezier(.2,1.6,.4,1);
   }
-  figure.panel.shake{animation:shake .38s ease}
-  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
-  figcaption{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px}
-  figcaption .name{font-weight:800;letter-spacing:1.4px;text-transform:uppercase;font-size:13px;color:var(--muted)}
-  figcaption .scene{font-weight:700;font-size:15px}
-  .stage{border-radius:12px;overflow:hidden;line-height:0;background:#000}
-  .stage svg{width:100%;height:auto;display:block;cursor:crosshair}
-  .marker-ring{fill:none;stroke:#fff;stroke-width:7;opacity:.92}
-  .marker-ring2{fill:none;stroke:var(--good);stroke-width:3.5}
-  .marker-badge{fill:var(--good);stroke:#fff;stroke-width:2.5}
-  .marker-check{fill:none;stroke:#06351a;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-  .hint-ring{fill:none;stroke:var(--accent);stroke-width:5;stroke-dasharray:10 8;
-    animation:hintpulse 1.5s ease forwards}
-  @keyframes hintpulse{0%{opacity:0}18%{opacity:1}70%{opacity:1}100%{opacity:0}}
-  .wrong-x{stroke:var(--bad);stroke-width:6;stroke-linecap:round;animation:wrongfade .8s ease forwards}
-  @keyframes wrongfade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
-  .kb-cursor{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:7 6;pointer-events:none}
-  .kb-dot{fill:var(--accent);pointer-events:none}
+  .marker::after{
+    content:"✓"; position:absolute; right:-11px; top:-13px; width:21px; height:21px;
+    background:#22c55e; color:#fff; border:2px solid #fff; border-radius:50%;
+    font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.3);
+  }
+  @keyframes pop{0%{scale:.3; opacity:0;}100%{scale:1; opacity:1;}}
+  .hint-ring{
+    position:absolute; border:4px dashed var(--gold); border-radius:50%;
+    transform:translate(-50%,-50%); pointer-events:none;
+    box-shadow:0 0 22px rgba(242,181,68,.9);
+    animation:hintPulse .5s ease-in-out infinite alternate;
+  }
+  @keyframes hintPulse{from{scale:.82; opacity:.75;}to{scale:1.08; opacity:1;}}
+  .wrong-x{
+    position:absolute; transform:translate(-50%,-50%); pointer-events:none;
+    color:#ef4444; font-size:34px; font-weight:900; line-height:1;
+    text-shadow:0 0 4px #fff,0 0 10px #fff,0 2px 4px rgba(0,0,0,.35);
+    animation:wrongFade .8s ease-out forwards;
+  }
+  @keyframes wrongFade{0%{opacity:0; scale:1.7;}25%{opacity:1; scale:1;}75%{opacity:1;}100%{opacity:0;}}
+  .cursor-ring{
+    position:absolute; width:46px; height:46px; border:3px solid #fff; border-radius:50%;
+    transform:translate(-50%,-50%); pointer-events:none; display:none;
+    box-shadow:0 0 0 2px rgba(29,36,64,.65), inset 0 0 0 2px rgba(29,36,64,.35);
+  }
+  .cursor-ring::before,.cursor-ring::after{content:""; position:absolute; background:#fff;
+    box-shadow:0 0 2px rgba(29,36,64,.8);}
+  .cursor-ring::before{left:50%; top:-9px; width:2.5px; height:60px; transform:translateX(-50%);}
+  .cursor-ring::after{top:50%; left:-9px; height:2.5px; width:60px; transform:translateY(-50%);}
   .toast{
-    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;
-    background:#0a1624;border:1px solid var(--line);color:var(--ink);
-    padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;
-    box-shadow:var(--shadow);transition:all .25s ease;pointer-events:none;z-index:40;
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px);
+    background:var(--ink); color:#fff; font-weight:700; font-size:15px;
+    padding:11px 22px; border-radius:999px; opacity:0; pointer-events:none;
+    transition:all .3s; box-shadow:0 10px 26px rgba(0,0,0,.3); z-index:40;
   }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-  .toast.bad{border-color:rgba(255,93,93,.6);color:#ffd7d7}
-  .toast.good{border-color:rgba(55,214,122,.6);color:#d9ffe6}
-  footer{margin-top:16px;color:var(--muted);font-size:13.5px;line-height:1.65;
-    display:flex;gap:22px;flex-wrap:wrap}
-  kbd{background:rgba(255,255,255,.1);border:1px solid var(--line);border-bottom-width:2px;
-    border-radius:6px;padding:1px 7px;font-family:inherit;font-size:12.5px;color:var(--ink)}
+  .toast.show{opacity:1; transform:translate(-50%,0);}
   .overlay{
-    position:fixed;inset:0;background:rgba(5,12,20,.68);backdrop-filter:blur(4px);
-    display:none;align-items:center;justify-content:center;z-index:50;padding:20px;
+    position:fixed; inset:0; background:rgba(24,28,52,.55); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:50;
   }
-  .overlay.show{display:flex}
-  .modal{
-    background:linear-gradient(180deg,#1d3855,#152a42);border:1px solid var(--line);
-    border-radius:22px;box-shadow:var(--shadow);max-width:480px;width:100%;
-    padding:34px 36px;text-align:center;animation:pop .3s ease;
+  .overlay.show{display:flex;}
+  .win-card{
+    background:linear-gradient(180deg,#fffdf6,#fff3da); border-radius:24px;
+    padding:34px 44px 30px; text-align:center; max-width:440px; width:92%;
+    box-shadow:0 24px 60px rgba(0,0,0,.4); border:2px solid #f0d9a8;
+    animation:cardIn .5s cubic-bezier(.2,1.4,.4,1); position:relative; overflow:hidden;
   }
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
-  .modal .stars{font-size:44px;letter-spacing:8px;color:var(--accent);line-height:1}
-  .modal .stars .off{color:rgba(255,255,255,.18)}
-  .modal h2{margin:14px 0 6px;font-size:30px}
-  .modal p{color:var(--muted);margin:6px 0;font-size:16px;line-height:1.55}
-  .modal .score{font-size:40px;font-weight:900;color:var(--accent2);margin:10px 0 2px}
-  .modal .row{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  @keyframes cardIn{from{transform:translateY(34px) scale(.94); opacity:0;}to{transform:none; opacity:1;}}
+  .win-card h2{font-size:30px; margin-bottom:4px;}
+  .win-card .sub{color:var(--muted); font-weight:600; font-size:14.5px;}
+  .stars{font-size:46px; letter-spacing:8px; margin:14px 0 4px; color:#e5d9bd;}
+  .stars .lit{color:var(--gold); text-shadow:0 3px 10px rgba(242,181,68,.6);}
+  .score{font-size:44px; font-weight:900; color:var(--accent2); line-height:1.1;}
+  .score small{font-size:14px; color:var(--muted); font-weight:700; letter-spacing:2px;}
+  .win-stats{display:flex; gap:10px; justify-content:center; margin:16px 0 22px; flex-wrap:wrap;}
+  .win-stats div{background:#fff; border:1.5px solid #ecd9b8; border-radius:12px; padding:8px 14px; font-weight:800;}
+  .win-stats small{display:block; font-size:10px; letter-spacing:1.5px; color:var(--muted);}
+  .win-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .btn-next{background:linear-gradient(135deg,#1f9d8f,#157f74); box-shadow:0 3px 0 #0e5c54; font-size:16px; padding:12px 26px;}
+  .confetti{position:absolute; top:-14px; width:9px; height:15px; border-radius:2px;
+    pointer-events:none; animation:confettiFall linear forwards;}
+  @keyframes confettiFall{
+    0%{transform:translateY(0) rotate(0deg); opacity:1;}
+    85%{opacity:1;}
+    100%{transform:translateY(430px) rotate(640deg); opacity:0;}
+  }
+  footer{margin-top:16px; text-align:center; color:var(--muted); font-size:13px; font-weight:600;}
+  footer kbd{background:#fff; border:1.5px solid #e0cfa8; border-bottom-width:3px; border-radius:6px;
+    padding:1px 7px; font-family:inherit; font-size:12px; font-weight:800; color:var(--ink);}
+  @media (max-width:900px){ .boards{grid-template-columns:1fr;} h1{font-size:27px;} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="26" cy="26" r="17" fill="none" stroke="#ffb703" stroke-width="6"/>
-      <circle cx="26" cy="26" r="6" fill="#2ec4b6"/>
-      <line x1="39" y1="39" x2="56" y2="56" stroke="#ffb703" stroke-width="8" stroke-linecap="round"/>
-    </svg>
-    <div>
-      <h1>Double <span class="thin">Vision</span></h1>
-      <p class="tagline">Spot the 7 differences hiding in each twin scene.</p>
+    <div class="title">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="24" cy="32" r="17" fill="#1f9d8f" opacity=".88"/>
+        <circle cx="41" cy="32" r="17" fill="#e8546d" opacity=".88"/>
+        <circle cx="24" cy="32" r="6.5" fill="#fff8ec"/>
+        <circle cx="41" cy="32" r="6.5" fill="#fff8ec"/>
+        <circle cx="24" cy="32" r="2.6" fill="#1d2440"/>
+        <circle cx="41" cy="32" r="2.6" fill="#1d2440"/>
+      </svg>
+      <div>
+        <h1><span class="teal">Double</span> <span class="pink">Vision</span></h1>
+        <div class="tagline">Two pictures, seven sneaky differences. Spot them all!</div>
+      </div>
     </div>
-    <div class="spacer"></div>
-    <nav class="levels" id="levelTabs" aria-label="Levels"></nav>
+    <nav class="levels" id="levelBtns" aria-label="Choose level"></nav>
   </header>
 
   <section class="hud" aria-label="Game status">
-    <div class="chip"><span class="k">Time</span><span class="v" id="hudTime">0:00</span></div>
-    <div class="chip"><span class="k">Found</span><span class="v" id="hudFound">0<small> / 7</small></span></div>
-    <div class="chip remain"><span class="k">Remaining</span><span class="v" id="hudRemain">7</span></div>
-    <div class="chip"><span class="k">Mistakes</span><span class="v" id="hudMiss">0</span></div>
-    <div class="progress">
-      <div class="bar"><div class="fill" id="progressFill"></div></div>
-      <div class="cap" id="progressCap">Find all 7 differences to clear the level.</div>
+    <div>
+      <div class="scene-name" id="sceneName">—</div>
+      <div class="scene-sub" id="sceneSub">—</div>
     </div>
-    <button class="btn primary" id="hintBtn" type="button">Hint (<span id="hintCount">3</span>)</button>
-    <button class="btn" id="restartBtn" type="button">Restart</button>
-    <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: On</button>
+    <div class="chip"><small>TIME</small><span class="big" id="hudTime">0:00</span><span class="penalty" id="penalty"></span></div>
+    <div class="chip"><small>FOUND</small><span class="big" id="hudFound">0 / 7</span></div>
+    <div class="chip remain"><small>LEFT</small><span class="big" id="hudLeft">7</span></div>
+    <div class="chip"><small>MISTAKES</small><span class="big" id="hudMiss">0</span></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="spacer"></div>
+    <button class="btn btn-hint" id="hintBtn">💡 Hint (<span id="hintCount">3</span>)</button>
+    <button class="btn btn-ghost" id="restartBtn">↺ Restart</button>
+    <button class="btn btn-ghost" id="soundBtn" aria-label="Toggle sound">🔊</button>
   </section>
+  <div class="progress"><div id="progressBar"></div></div>
 
-  <main class="panels">
-    <figure class="panel" id="panelL">
-      <figcaption><span class="name">Original</span><span class="scene" id="sceneNameL"></span></figcaption>
-      <div class="stage" id="stageL"></div>
-    </figure>
-    <figure class="panel" id="panelR">
-      <figcaption><span class="name">The Twin</span><span class="scene" id="sceneNameR"></span></figcaption>
-      <div class="stage" id="stageR"></div>
-    </figure>
+  <main class="boards">
+    <section class="board">
+      <div class="board-head"><span class="name a">● ORIGINAL</span><span class="kbd-hint">click a difference in either picture</span></div>
+      <div class="stage" id="stageA" tabindex="0" role="application" aria-label="Original picture"></div>
+    </section>
+    <section class="board">
+      <div class="board-head"><span class="name b">● TWIN</span><span class="kbd-hint">wrong click = +5s · hint = +10s</span></div>
+      <div class="stage" id="stageB" tabindex="0" role="application" aria-label="Twin picture"></div>
+    </section>
   </main>
 
   <footer>
-    <span><strong style="color:var(--ink)">How to play:</strong> click a difference in either picture. A wrong click adds <strong style="color:var(--bad)">+5s</strong>; a hint adds <strong style="color:var(--accent)">+10s</strong>.</span>
-    <span>Keyboard: <kbd>←↑↓→</kbd> move the ring, <kbd>Enter</kbd> guess, <kbd>Tab</kbd> switch picture, <kbd>H</kbd> hint, <kbd>R</kbd> restart, <kbd>1</kbd>–<kbd>3</kbd> levels.</span>
+    <kbd>Arrow keys</kbd> move ring · <kbd>Shift</kbd> fine step ·
+    <kbd>Enter</kbd> guess · <kbd>Tab</kbd> switch picture · <kbd>H</kbd> hint · <kbd>R</kbd> restart · <kbd>1</kbd>–<kbd>3</kbd> level
   </footer>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast"></div>
 
 <div class="overlay" id="overlay">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="win-card" id="winCard">
+    <h2 id="winTitle">Level complete! 🎉</h2>
+    <div class="sub" id="winSub">You found all 7 differences.</div>
     <div class="stars" id="winStars">★★★</div>
-    <h2 id="winTitle">Level cleared!</h2>
-    <p id="winText"></p>
-    <div class="score" id="winScore">0</div>
-    <p style="margin-top:0">points</p>
-    <div class="row">
-      <button class="btn" id="replayBtn" type="button">Replay level</button>
-      <button class="btn primary" id="nextBtn" type="button">Next level →</button>
+    <div class="score"><span id="winScore">0</span> <small>POINTS</small></div>
+    <div class="win-stats">
+      <div><small>TIME</small><span id="winTime">0:00</span></div>
+      <div><small>MISTAKES</small><span id="winMiss">0</span></div>
+      <div><small>HINTS USED</small><span id="winHints">0</span></div>
+    </div>
+    <div class="win-btns">
+      <button class="btn btn-ghost" id="replayBtn">↺ Play again</button>
+      <button class="btn btn-next" id="nextBtn">Next level →</button>
     </div>
   </div>
 </div>
@@ -190,656 +246,782 @@
 /* ============================================================
    Double Vision — a spot-the-difference game.
    Every scene is drawn procedurally as inline SVG. Each level
-   renders the same scene twice; the right-hand "twin" flips
-   exactly seven details, listed in the level's diffs array
-   (centre + click radius in the 800x600 scene space).
+   renders the same scene twice; the twin (v = 1) flips seven
+   details. The level's `diffs` list records each difference's
+   centre + click radius in the 800x600 scene space, which
+   drives hit-testing, markers and hints. No assets, no network.
    ============================================================ */
 const W = 800, H = 600;
-
-/* ---------- tiny SVG helpers ---------- */
-const R2 = n => Math.round(n * 10) / 10;
-function starsField(seed, count, ymax, color){
-  let s = "", x = seed;
-  const rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
-  for (let i = 0; i < count; i++){
-    const cx = R2(rnd() * W), cy = R2(rnd() * ymax), r = R2(1 + rnd() * 1.9), o = R2(.35 + rnd() * .65);
-    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="${o}"/>`;
-  }
-  return s;
-}
-function pine(x, baseY, h, dark, light, snow){
-  const w = h * .42;
-  let s = `<rect x="${x - h*.035}" y="${baseY - h*.14}" width="${h*.07}" height="${h*.16}" fill="#5b3a24"/>`;
-  const tiers = [[0,.30,1],[.30,.58,.78],[.56,.86,.54],[.78,1,.30]];
-  tiers.forEach((t,i)=>{
-    const yb = baseY - h*t[0], yt = baseY - h*t[1], hw = w/2*t[2];
-    s += `<polygon points="${R2(x-hw)},${R2(yb)} ${R2(x+hw)},${R2(yb)} ${x},${R2(yt)}" fill="${i%2?light:dark}"/>`;
-    if (snow) s += `<polygon points="${R2(x-hw*.55)},${R2(yb-(yb-yt)*.42)} ${R2(x+hw*.55)},${R2(yb-(yb-yt)*.42)} ${x},${R2(yt)}" fill="#ffffff" opacity=".85"/>`;
-  });
-  return s;
-}
-function gull(x, y, s, color){
-  return `<path d="M ${x-s} ${y} Q ${x-s*.45} ${y-s*.75} ${x} ${y} Q ${x+s*.45} ${y-s*.75} ${x+s} ${y}"
-    fill="none" stroke="${color}" stroke-width="${Math.max(2.4,s*.16)}" stroke-linecap="round"/>`;
-}
-function cloud(x, y, s, fill, op){
-  return `<g fill="${fill}" opacity="${op}">
-    <ellipse cx="${x}" cy="${y}" rx="${58*s}" ry="${21*s}"/>
-    <ellipse cx="${x-38*s}" cy="${y+7*s}" rx="${36*s}" ry="${16*s}"/>
-    <ellipse cx="${x+40*s}" cy="${y+7*s}" rx="${40*s}" ry="${17*s}"/>
-    <ellipse cx="${x+4*s}" cy="${y-13*s}" rx="${34*s}" ry="${18*s}"/></g>`;
-}
-function smoke(x, y, s, color){
-  return `<g fill="${color}">
-    <circle cx="${x}" cy="${y}" r="${9*s}" opacity=".75"/>
-    <circle cx="${x+11*s}" cy="${y-17*s}" r="${12*s}" opacity=".6"/>
-    <circle cx="${x+26*s}" cy="${y-36*s}" r="${15*s}" opacity=".45"/>
-    <circle cx="${x+45*s}" cy="${y-54*s}" r="${18*s}" opacity=".3"/></g>`;
-}
-
-/* ============================================================
-   LEVEL 1 — Harbor Morning (seaside town)
-   diffs: sun / lighthouse beam / boat flag / lit window /
-          missing gull / umbrella colours / chimney smoke
-   ============================================================ */
-function sceneHarbor(R, u){
-  const sunR = R ? 29 : 43;
-  let rays = "";
-  if (!R) for (let i = 0; i < 12; i++){
-    const a = i * Math.PI / 6;
-    rays += `<line x1="${R2(690+Math.cos(a)*54)}" y1="${R2(92+Math.sin(a)*54)}"
-      x2="${R2(690+Math.cos(a)*72)}" y2="${R2(92+Math.sin(a)*72)}"
-      stroke="#ffb703" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;
-  }
-  const houses = [
-    {x:548,w:76,h:96,wall:"#ffe3c2",roof:"#e76f51"},
-    {x:632,w:84,h:122,wall:"#d8f0e6",roof:"#2a9d8f"},
-    {x:724,w:66,h:86,wall:"#fde2e4",roof:"#c9184a"}
-  ];
-  let houseSvg = "";
-  houses.forEach((hs,hi)=>{
-    const top = 482 - hs.h;
-    houseSvg += `<rect x="${hs.x}" y="${top}" width="${hs.w}" height="${hs.h}" rx="4" fill="${hs.wall}"/>`;
-    houseSvg += `<polygon points="${hs.x-8},${top+4} ${hs.x+hs.w+8},${top+4} ${hs.x+hs.w/2},${top-40}" fill="${hs.roof}"/>`;
-    houseSvg += `<rect x="${hs.x+hs.w/2-11}" y="${482-42}" width="22" height="42" rx="9" fill="#7a4a2b"/>`;
-    const wins = [[hs.x+13,top+22],[hs.x+hs.w-31,top+22],[hs.x+13,top+58],[hs.x+hs.w-31,top+58]];
-    wins.forEach((wn,wi)=>{
-      const lit = (hi===1 && wi===0) ? !R : (wi%2===0);
-      houseSvg += `<rect x="${wn[0]}" y="${wn[1]}" width="18" height="22" rx="3"
-        fill="${lit ? "#ffd166" : "#1d3557"}" stroke="#ffffff" stroke-width="2.4"/>`;
-    });
-  });
-  const umb = (x,y,c1,c2)=>`
-    <line x1="${x}" y1="${y}" x2="${x+7}" y2="${y+52}" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/>
-    <path d="M ${x-58} ${y+6} A 60 60 0 0 1 ${x+58} ${y+6} L ${x+38} ${y-3} L ${x+19} ${y+6} L ${x} ${y-3} L ${x-19} ${y+6} L ${x-38} ${y-3} Z" fill="${c1}"/>
-    <path d="M ${x-38} ${y-3} A 60 60 0 0 1 ${x} ${y-52} L ${x} ${y-3} Z" fill="${c2}"/>
-    <path d="M ${x+38} ${y-3} A 60 60 0 0 0 ${x} ${y-52} L ${x} ${y-3} Z" fill="${c2}" opacity=".55"/>`;
-  let waves = "";
-  for (let i = 0; i < 9; i++){
-    const y = 330 + i*17, off = (i%2)*46;
-    waves += `<path d="M ${150+off} ${y} q 22 -9 44 0 t 44 0 t 44 0" fill="none"
-      stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="${.5 - i*.035}"/>`;
-  }
-  return `
-  <defs>
-    <linearGradient id="sky${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8fd3f4"/><stop offset=".65" stop-color="#cdeffd"/><stop offset="1" stop-color="#fef3d8"/>
-    </linearGradient>
-    <linearGradient id="sea${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a9d8f"/><stop offset="1" stop-color="#17647a"/>
-    </linearGradient>
-    <linearGradient id="sand${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f6dfae"/><stop offset="1" stop-color="#eec27f"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="600" fill="url(#sky${u})"/>
-  ${rays}<circle cx="690" cy="92" r="${sunR}" fill="#ffd60a" stroke="#ffb703" stroke-width="5"/>
-  ${cloud(150,84,1,"#ffffff",.95)}${cloud(415,58,.8,"#ffffff",.9)}${cloud(585,150,.62,"#ffffff",.85)}
-  ${gull(248,128,17,"#33546e")}${gull(322,96,13,"#33546e")}${R ? "" : gull(518,152,15,"#33546e")}
-  <path d="M0 300 Q 180 262 360 292 T 800 282 V600 H0 Z" fill="#7fb069" opacity=".55"/>
-  <rect x="0" y="302" width="800" height="182" fill="url(#sea${u})"/>
-  ${waves}
-  <g>
-    <polygon points="352,428 512,428 484,462 382,462" fill="#9c6644"/>
-    <rect x="352" y="420" width="160" height="11" rx="5" fill="#7a4a2b"/>
-    <line x1="432" y1="300" x2="432" y2="428" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/>
-    <polygon points="440,312 440,414 508,414" fill="#ffffff"/>
-    <polygon points="424,332 424,414 368,414" fill="#ffe8d6"/>
-    <polygon points="440,312 440,414 508,414" fill="none" stroke="#d9c7a7" stroke-width="2"/>
-    ${R ? "" : `<polygon points="432,298 464,307 432,317" fill="#e63946"/>`}
-    <circle cx="404" cy="445" r="6" fill="#ffd166"/><circle cx="436" cy="445" r="6" fill="#ffd166"/><circle cx="468" cy="445" r="6" fill="#ffd166"/>
-    <path d="M340 470 q 30 12 62 2 M452 472 q 34 10 66 -2" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
-  </g>
-  <g>
-    <polygon points="28,492 176,492 148,442 58,442" fill="#6c757d"/>
-    <polygon points="58,442 148,442 132,420 76,420" fill="#868e96"/>
-    <polygon points="78,428 128,428 119,238 87,238" fill="#ffffff"/>
-    <polygon points="84,368 122,368 119,318 87,318" fill="#e63946"/>
-    <polygon points="89,278 117,278 119,238 87,238" fill="#e63946"/>
-    <rect x="80" y="222" width="46" height="18" rx="4" fill="#343a40"/>
-    <rect x="88" y="188" width="30" height="36" rx="4" fill="${R ? "#5b7a8c" : "#ffd60a"}" stroke="#343a40" stroke-width="4"/>
-    <polygon points="78,190 128,190 103,160" fill="#c9184a"/>
-    ${R ? "" : `<polygon points="120,196 300,158 300,238" fill="#ffe66d" opacity=".38"/>`}
-    <rect x="96" y="392" width="15" height="24" rx="7" fill="#33546e"/>
-  </g>
-  <path d="M520 482 Q 660 438 800 470 V600 H520 Z" fill="#8fbf6f"/>
-  <rect x="574" y="330" width="15" height="34" fill="#9c6644"/>
-  ${R ? "" : smoke(581,322,1,"#ffffff")}
-  ${houseSvg}
-  <rect x="0" y="482" width="800" height="118" fill="url(#sand${u})"/>
-  <path d="M0 482 Q 200 466 420 480 T 800 478 V600 H0 Z" fill="#f9e7bd"/>
-  ${umb(300,528, R ? "#4361ee" : "#e63946", "#ffffff")}
-  ${umb(120,548,"#2a9d8f","#ffffff")}
-  <g stroke="#8a5a33" stroke-width="4"><line x1="470" y1="500" x2="470" y2="566"/><line x1="640" y1="500" x2="640" y2="566"/></g>
-  <path d="M470 504 Q 555 534 640 504" fill="none" stroke="#6b4423" stroke-width="3"/>
-  ${[492,522,552,582,612].map((x,i)=>{
-    const y = 514 + Math.sin((x-470)/170*Math.PI)*13;
-    const cols = ["#e63946","#ffb703","#2ec4b6","#4361ee","#f72585"];
-    return `<polygon points="${x},${R2(y)} ${x+22},${R2(y+2)} ${x+11},${R2(y+24)}" fill="${cols[i]}"/>`;
-  }).join("")}
-  <g>
-    <path d="M716 566 q6 -64 -14 -104" stroke="#8a5a33" stroke-width="11" fill="none" stroke-linecap="round"/>
-    ${[-70,-38,-6,28,58].map(a=>`<path d="M702 462 q ${a} ${-34-Math.abs(a)*.25} ${a*1.7} ${-6+Math.abs(a)*.35}"
-      stroke="#2d9d5f" stroke-width="9" fill="none" stroke-linecap="round"/>`).join("")}
-    <circle cx="694" cy="470" r="9" fill="#7a4a2b"/><circle cx="712" cy="472" r="9" fill="#7a4a2b"/>
-  </g>
-  <g fill="#f4a261">
-    <path d="M196 574 l7 -14 7 14 -15 -5 h16 Z"/><circle cx="520" cy="578" r="6" fill="#e76f51"/>
-    <ellipse cx="430" cy="566" rx="16" ry="7" fill="#ffffff" opacity=".8"/>
-  </g>
-  <g>
-    <ellipse cx="238" cy="560" rx="17" ry="12" fill="#495057"/>
-    <circle cx="254" cy="550" r="10" fill="#495057"/>
-    <polygon points="247,543 250,532 256,541" fill="#495057"/><polygon points="256,541 262,532 263,544" fill="#495057"/>
-    <path d="M222 556 q-18 -4 -14 -22" stroke="#495057" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <circle cx="257" cy="549" r="2" fill="#ffd60a"/>
-  </g>`;
-}
-
-/* ============================================================
-   LEVEL 2 — Pinewood Dusk (forest camp)
-   diffs: moon phase / tent door / campfire size / owl /
-          lantern light / mushroom / backpack colour
-   ============================================================ */
-function sceneCamp(R, u){
-  const flame = R
-    ? `<path d="M480 512 q-16 -26 0 -46 q16 20 0 46" fill="#ff8500"/>
-       <path d="M480 512 q-8 -14 0 -26 q8 12 0 26" fill="#ffd60a"/>`
-    : `<path d="M480 514 q-30 -44 0 -84 q30 40 0 84" fill="#fb5607"/>
-       <path d="M480 514 q-19 -30 0 -58 q19 28 0 58" fill="#ff8500"/>
-       <path d="M480 514 q-9 -16 0 -32 q9 16 0 32" fill="#ffd60a"/>`;
-  const mushroom = (x,y,s)=>`<g><rect x="${x-4*s}" y="${y}" width="${8*s}" height="${15*s}" rx="${3*s}" fill="#f1fa8c"/>
-    <path d="M ${x-17*s} ${y+2*s} A ${17*s} ${15*s} 0 0 1 ${x+17*s} ${y+2*s} Z" fill="#e63946"/>
-    <circle cx="${x-7*s}" cy="${y-7*s}" r="${3*s}" fill="#fff"/><circle cx="${x+6*s}" cy="${y-10*s}" r="${2.4*s}" fill="#fff"/></g>`;
-  let fireflies = "";
-  [[210,420],[560,380],[620,470],[180,500],[700,420],[350,360],[90,430]].forEach(p=>{
-    fireflies += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffe66d" opacity=".9"/>
-                  <circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#ffe66d" opacity=".18"/>`;
-  });
-  let stringLights = `<path d="M120 318 Q 400 392 688 306" fill="none" stroke="#2b2118" stroke-width="3"/>`;
-  for (let i = 0; i <= 10; i++){
-    const t = i/10, x = 120 + 568*t, y = 318 + Math.sin(t*Math.PI)*52 - t*12;
-    const cols = ["#ffd60a","#ff8fa3","#90e0a8","#7cc7ff"];
-    stringLights += `<line x1="${R2(x)}" y1="${R2(y)}" x2="${R2(x)}" y2="${R2(y+11)}" stroke="#2b2118" stroke-width="2.4"/>
-      <circle cx="${R2(x)}" cy="${R2(y+17)}" r="6.5" fill="${cols[i%4]}"/>
-      <circle cx="${R2(x)}" cy="${R2(y+17)}" r="13" fill="${cols[i%4]}" opacity=".2"/>`;
-  }
-  return `
-  <defs>
-    <linearGradient id="dusk${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2b2d5c"/><stop offset=".55" stop-color="#7b4b94"/><stop offset="1" stop-color="#f2a65a"/>
-    </linearGradient>
-    <linearGradient id="ground${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2e5e3f"/><stop offset="1" stop-color="#173d27"/>
-    </linearGradient>
-    <radialGradient id="fireglow${u}">
-      <stop offset="0" stop-color="#ffb703" stop-opacity=".5"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="800" height="600" fill="url(#dusk${u})"/>
-  ${starsField(12345, 70, 240, "#ffffff")}
-  ${R
-    ? `<mask id="mooncut${u}"><rect width="800" height="600" fill="#fff"/>
-         <circle cx="706" cy="88" r="37" fill="#000"/></mask>
-       <circle cx="682" cy="100" r="42" fill="#f8f4d8" mask="url(#mooncut${u})"/>`
-    : `<circle cx="682" cy="100" r="42" fill="#f8f4d8"/>
-       <circle cx="666" cy="88" r="8" fill="#e6dfba"/><circle cx="696" cy="116" r="6" fill="#e6dfba"/><circle cx="690" cy="80" r="5" fill="#e6dfba"/>`}
-  <path d="M0 330 L150 218 L300 318 L470 200 L640 320 L800 232 V600 H0 Z" fill="#3a3f6e" opacity=".8"/>
-  ${pine(70,430,300,"#1d4a33","#276749")}${pine(150,445,240,"#1d4a33","#2f7d4f")}
-  ${pine(730,440,320,"#1d4a33","#276749")}${pine(655,430,225,"#1d4a33","#2f7d4f")}
-  ${pine(255,420,190,"#245c3d","#35855a")}${pine(545,415,175,"#245c3d","#35855a")}
-  <path d="M0 428 Q 400 392 800 428 V600 H0 Z" fill="url(#ground${u})"/>
-  <ellipse cx="400" cy="528" rx="330" ry="62" fill="#3c7a4e" opacity=".55"/>
-  ${stringLights}
-  <g>
-    <line x1="96" y1="330" x2="150" y2="352" stroke="#4a2f1b" stroke-width="8" stroke-linecap="round"/>
-    <line x1="150" y1="352" x2="150" y2="372" stroke="#2b2118" stroke-width="3.4"/>
-    <rect x="134" y="372" width="32" height="42" rx="7" fill="#343a40"/>
-    <rect x="140" y="378" width="20" height="30" rx="5" fill="${R ? "#5b7a8c" : "#ffd60a"}"/>
-    ${R ? "" : `<circle cx="150" cy="393" r="42" fill="#ffd60a" opacity=".22"/>`}
-    <rect x="142" y="364" width="16" height="9" rx="4" fill="#212529"/>
-  </g>
-  <g>
-    <polygon points="196,512 404,512 300,372" fill="#f4842c"/>
-    <polygon points="196,512 300,372 300,512" fill="#fb923c"/>
-    <polygon points="300,372 404,512 356,512" fill="#e76f51" opacity=".65"/>
-    ${R
-      ? `<polygon points="262,512 338,512 300,428" fill="#f4842c" stroke="#c75b16" stroke-width="4"/>
-         <line x1="300" y1="428" x2="300" y2="512" stroke="#c75b16" stroke-width="4"/>`
-      : `<polygon points="262,512 338,512 300,428" fill="#3d2b1f"/>
-         <polygon points="262,512 300,428 286,512" fill="#f7b267"/>`}
-    <line x1="300" y1="372" x2="300" y2="352" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
-    <polygon points="300,350 330,358 300,367" fill="#2ec4b6"/>
-    <line x1="196" y1="512" x2="162" y2="534" stroke="#d9c7a7" stroke-width="3"/>
-    <line x1="404" y1="512" x2="438" y2="534" stroke="#d9c7a7" stroke-width="3"/>
-  </g>
-  <g>
-    <rect x="368" y="486" width="54" height="66" rx="16" fill="${R ? "#2a9d8f" : "#e63946"}"/>
-    <rect x="380" y="512" width="30" height="30" rx="9" fill="${R ? "#1f7a6e" : "#b31e35"}"/>
-    <path d="M382 486 q13 -18 26 0" fill="none" stroke="#343a40" stroke-width="6"/>
-    <rect x="368" y="500" width="54" height="9" fill="#ffd60a"/>
-  </g>
-  <circle cx="480" cy="500" r="118" fill="url(#fireglow${u})"/>
-  <g>
-    ${[0,1,2,3,4,5,6,7].map(i=>{
-      const a = i/8*Math.PI*2;
-      return `<ellipse cx="${R2(480+Math.cos(a)*56)}" cy="${R2(524+Math.sin(a)*15)}" rx="15" ry="10" fill="#8d99ae"/>`;
-    }).join("")}
-    <rect x="436" y="510" width="88" height="15" rx="7" fill="#7a4a2b" transform="rotate(9 480 517)"/>
-    <rect x="436" y="510" width="88" height="15" rx="7" fill="#8a5a33" transform="rotate(-11 480 517)"/>
-    ${flame}
-    <circle cx="462" cy="452" r="3.4" fill="#ffd60a"/><circle cx="498" cy="436" r="2.8" fill="#ffb703"/>
-    <circle cx="486" cy="414" r="2.4" fill="#ffd60a"/>
-  </g>
-  <g>
-    <rect x="548" y="522" width="118" height="24" rx="12" fill="#8a5a33"/>
-    <circle cx="666" cy="534" r="12" fill="#d9b380"/><circle cx="666" cy="534" r="6" fill="#b08954"/>
-    <rect x="300" y="540" width="104" height="22" rx="11" fill="#7a4a2b"/>
-    <circle cx="300" cy="551" r="11" fill="#d9b380"/><circle cx="300" cy="551" r="5.4" fill="#b08954"/>
-  </g>
-  ${R ? "" : `<g>
-    <line x1="606" y1="330" x2="676" y2="316" stroke="#4a2f1b" stroke-width="9" stroke-linecap="round"/>
-    <ellipse cx="648" cy="292" rx="25" ry="31" fill="#8a5a33"/>
-    <ellipse cx="648" cy="302" rx="16" ry="20" fill="#e8cfa8"/>
-    <circle cx="638" cy="282" r="10" fill="#ffffff"/><circle cx="658" cy="282" r="10" fill="#ffffff"/>
-    <circle cx="638" cy="283" r="4.6" fill="#212529"/><circle cx="658" cy="283" r="4.6" fill="#212529"/>
-    <polygon points="643,292 653,292 648,300" fill="#ffb703"/>
-    <polygon points="626,268 634,252 642,266" fill="#8a5a33"/><polygon points="654,266 662,252 670,268" fill="#8a5a33"/>
-    <path d="M632 318 l-3 9 M648 320 v9 M664 318 l3 9" stroke="#ffb703" stroke-width="3.6" stroke-linecap="round"/>
-  </g>`}
-  ${mushroom(104,548,1.15)}${R ? "" : mushroom(150,560,.85)}${mushroom(700,556,1)}
-  ${fireflies}
-  <g stroke="#57a773" stroke-width="4" stroke-linecap="round">
-    ${[[70,580],[240,586],[470,584],[610,580],[740,586]].map(p=>
-      `<path d="M${p[0]} ${p[1]} q-4 -16 -12 -22 M${p[0]+8} ${p[1]} q0 -18 6 -26 M${p[0]+16} ${p[1]} q5 -14 14 -20" fill="none"/>`).join("")}
-  </g>`;
-}
-
-/* ============================================================
-   LEVEL 3 — Aurora Village (snowy night)
-   diffs: aurora colour / snowman scarf / lit window /
-          chimney smoke / sled / tree ornaments / lamp light
-   ============================================================ */
-function sceneAurora(R, u){
-  const auroraCols = R ? ["#f72585","#b5179e","#7209b7"] : ["#06d6a0","#2ec4b6","#118ab2"];
-  const cabin = (x,y,w,h,wall,roof,litWin)=>{
-    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${wall}"/>`;
-    s += `<polygon points="${x-12},${y+6} ${x+w+12},${y+6} ${x+w/2},${y-46}" fill="${roof}"/>`;
-    s += `<polygon points="${x-12},${y+6} ${x+w+12},${y+6} ${x+w/2},${y-46}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round" opacity=".9"/>`;
-    s += `<rect x="${x+w/2-13}" y="${y+h-48}" width="26" height="48" rx="11" fill="#5b3a24"/>`;
-    s += `<circle cx="${x+w/2}" cy="${y+h-30}" r="10" fill="none" stroke="#2d9d5f" stroke-width="5"/>
-          <circle cx="${x+w/2}" cy="${y+h-20}" r="3.4" fill="#e63946"/>`;
-    [[x+16,y+26],[x+w-38,y+26]].forEach((wn,i)=>{
-      const lit = litWin(i);
-      s += `<rect x="${wn[0]}" y="${wn[1]}" width="22" height="26" rx="3"
-        fill="${lit ? "#ffd166" : "#274156"}" stroke="#ffffff" stroke-width="3"/>
-        <line x1="${wn[0]+11}" y1="${wn[1]}" x2="${wn[0]+11}" y2="${wn[1]+26}" stroke="#ffffff" stroke-width="2.4"/>`;
-    });
-    return s;
-  };
-  const ornaments = R ? "" : [[104,382],[128,410],[92,438],[136,452],[110,478],[84,486],[146,492]]
-    .map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${["#e63946","#ffd60a","#4361ee","#f72585"][i%4]}" stroke="#fff" stroke-width="1.6"/>`).join("");
-  return `
-  <defs>
-    <linearGradient id="night${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0b1026"/><stop offset=".6" stop-color="#1b2a52"/><stop offset="1" stop-color="#2c4a73"/>
-    </linearGradient>
-    <linearGradient id="snowg${u}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f5"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="600" fill="url(#night${u})"/>
-  ${starsField(777, 110, 300, "#ffffff")}
-  <g opacity=".55">
-    <path d="M-20 150 Q 200 40 420 96 T 830 60 L830 0 L-20 0 Z" fill="${auroraCols[0]}"/>
-    <path d="M-20 190 Q 220 84 440 132 T 830 104 L830 30 Q 560 66 380 40 T -20 96 Z" fill="${auroraCols[1]}" opacity=".75"/>
-    <path d="M-20 226 Q 260 128 480 168 T 830 146 L830 92 Q 580 118 400 88 T -20 150 Z" fill="${auroraCols[2]}" opacity=".55"/>
-  </g>
-  <circle cx="96" cy="88" r="34" fill="#f8f4d8"/>
-  <circle cx="84" cy="78" r="7" fill="#e6dfba"/><circle cx="108" cy="100" r="5" fill="#e6dfba"/>
-  <path d="M0 360 L140 238 L262 340 L400 222 L540 344 L668 252 L800 348 V600 H0 Z" fill="#33507a"/>
-  <path d="M140 238 L186 276 L156 288 L128 268 L104 282 Z" fill="#ffffff"/>
-  <path d="M400 222 L452 266 L416 280 L388 258 L360 274 Z" fill="#ffffff"/>
-  <path d="M668 252 L706 286 L680 296 L656 278 L636 290 Z" fill="#ffffff"/>
-  ${pine(196,452,210,"#14532d","#1e6b45",true)}${pine(612,448,196,"#14532d","#1e6b45",true)}
-  ${pine(330,438,150,"#175c36","#22734c",true)}
-  <path d="M0 452 Q 400 420 800 452 V600 H0 Z" fill="url(#snowg${u})"/>
-  <rect x="506" y="352" width="17" height="38" fill="#7a4a2b"/>
-  ${R ? "" : smoke(514,344,.92,"#eaf4ff")}
-  ${cabin(196,408,128,96,"#a9714b","#7a3b2e", i => i===0 ? !R : true)}
-  ${cabin(452,392,142,112,"#8a5a44","#5b3a5e", () => true)}
-  <g>
-    ${pine(112,540,235,"#14532d","#1e7a4a",true)}
-    ${ornaments}
-    ${R ? "" : `<polygon points="112,318 118,334 135,334 121,344 126,360 112,350 98,360 103,344 89,334 106,334" fill="#ffd60a" stroke="#ffb703" stroke-width="2"/>`}
-  </g>
-  <g>
-    <line x1="428" y1="470" x2="428" y2="548" stroke="#343a40" stroke-width="7" stroke-linecap="round"/>
-    <path d="M428 470 q0 -20 20 -20" fill="none" stroke="#343a40" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="452" cy="456" r="13" fill="${R ? "#5b7a8c" : "#ffd60a"}" stroke="#343a40" stroke-width="4"/>
-    ${R ? "" : `<circle cx="452" cy="456" r="46" fill="#ffd60a" opacity=".2"/>
-                <ellipse cx="452" cy="552" rx="52" ry="10" fill="#ffe9a8" opacity=".65"/>`}
-  </g>
-  <g>
-    <ellipse cx="662" cy="540" rx="52" ry="42" fill="#ffffff"/>
-    <ellipse cx="662" cy="472" rx="38" ry="34" fill="#ffffff"/>
-    <circle cx="662" cy="420" r="27" fill="#ffffff"/>
-    <circle cx="652" cy="414" r="3.6" fill="#212529"/><circle cx="672" cy="414" r="3.6" fill="#212529"/>
-    <polygon points="662,420 692,426 662,431" fill="#fb8500"/>
-    <path d="M650 436 q12 8 24 0" fill="none" stroke="#212529" stroke-width="3" stroke-linecap="round"/>
-    <rect x="634" y="444" width="56" height="15" rx="7" fill="${R ? "#4361ee" : "#e63946"}"/>
-    <rect x="676" y="456" width="15" height="38" rx="6" fill="${R ? "#4361ee" : "#e63946"}"/>
-    <circle cx="662" cy="478" r="4.4" fill="#212529"/><circle cx="662" cy="496" r="4.4" fill="#212529"/>
-    <path d="M628 466 q-40 -18 -54 -46 M696 466 q38 -24 44 -54" stroke="#7a4a2b" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <rect x="636" y="382" width="52" height="11" rx="5" fill="#343a40"/>
-    <rect x="646" y="348" width="32" height="38" rx="4" fill="#212529"/>
-    <rect x="646" y="376" width="32" height="9" fill="#c9184a"/>
-  </g>
-  ${R ? "" : `<g>
-    <path d="M500 560 h104 M500 560 q-16 2 -18 -12" stroke="#9c6644" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <rect x="512" y="532" width="84" height="13" rx="6" fill="#c9184a"/>
-    <line x1="524" y1="545" x2="520" y2="560" stroke="#7a4a2b" stroke-width="6"/>
-    <line x1="584" y1="545" x2="588" y2="560" stroke="#7a4a2b" stroke-width="6"/>
-    <rect x="534" y="508" width="42" height="26" rx="5" fill="#2a9d8f"/>
-    <line x1="555" y1="508" x2="555" y2="534" stroke="#ffd60a" stroke-width="5"/>
-    <line x1="534" y1="521" x2="576" y2="521" stroke="#ffd60a" stroke-width="5"/>
-  </g>`}
-  <g fill="#bcd6ee">
-    ${[[250,556],[282,570],[316,584],[392,566],[424,582]].map(p=>
-      `<ellipse cx="${p[0]}" cy="${p[1]}" rx="11" ry="5.4" transform="rotate(-14 ${p[0]} ${p[1]})"/>`).join("")}
-  </g>
-  <g stroke="#8a5a33" stroke-width="6" stroke-linecap="round">
-    <line x1="16" y1="520" x2="16" y2="562"/><line x1="64" y1="514" x2="64" y2="556"/>
-    <line x1="4" y1="532" x2="78" y2="526"/>
-  </g>
-  ${starsField(4242, 46, 560, "#ffffff")}`;
-}
-
-const LEVELS = [
-  { name:"Harbor Morning", scene:sceneHarbor, diffs:[
-    {x:690,y:92, r:64,label:"The sun lost its rays"},
-    {x:168,y:198,r:54,label:"The lighthouse beam went out"},
-    {x:448,y:307,r:38,label:"The boat's flag is missing"},
-    {x:654,y:393,r:38,label:"A house window went dark"},
-    {x:518,y:152,r:42,label:"A seagull flew away"},
-    {x:300,y:500,r:60,label:"The beach umbrella changed colour"},
-    {x:602,y:296,r:50,label:"The chimney smoke vanished"}
-  ]},
-  { name:"Pinewood Dusk", scene:sceneCamp, diffs:[
-    {x:682,y:100,r:58,label:"The moon turned into a crescent"},
-    {x:300,y:470,r:56,label:"The tent door is zipped shut"},
-    {x:480,y:472,r:54,label:"The campfire burned down"},
-    {x:648,y:292,r:48,label:"The owl left its branch"},
-    {x:150,y:393,r:46,label:"The lantern went out"},
-    {x:150,y:552,r:42,label:"A mushroom disappeared"},
-    {x:395,y:518,r:46,label:"The backpack changed colour"}
-  ]},
-  { name:"Aurora Village", scene:sceneAurora, diffs:[
-    {x:380,y:95, r:80,label:"The aurora changed colour"},
-    {x:662,y:452,r:48,label:"The snowman's scarf changed colour"},
-    {x:223,y:447,r:40,label:"A cabin window went dark"},
-    {x:532,y:312,r:50,label:"The chimney smoke vanished"},
-    {x:552,y:538,r:58,label:"The sled is gone"},
-    {x:112,y:440,r:64,label:"The pine tree lost its ornaments"},
-    {x:452,y:456,r:44,label:"The street lamp went out"}
-  ]}
-];
-
-/* ---------- state ---------- */
-const params = new URLSearchParams(location.search);
-const DEMO = Math.max(0, Math.min(7, parseInt(params.get("demo") || "0", 10) || 0));
-let levelIdx = Math.max(0, Math.min(2, (parseInt(params.get("level") || "1", 10) || 1) - 1));
-let found = new Set(), mistakes = 0, hintsLeft = 3, penaltySec = 0;
-let startAt = null, elapsedBase = 0, timerId = null, won = false, soundOn = true;
-const cleared = new Set();
-let cursor = { panel:"L", x:400, y:300, visible:false };
-
 const $ = id => document.getElementById(id);
-const stageL = $("stageL"), stageR = $("stageR");
+const pick = (v, a, b) => v ? b : a;
+/* deterministic pseudo-random so both panels share identical scenery */
+const rng = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const f1 = n => Math.round(n * 10) / 10;
 
-/* ---------- sound (WebAudio, no assets) ---------- */
-let audioCtx = null;
-function beep(freq, dur, type, gain, when){
-  if (!soundOn) return;
-  try{
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const t = audioCtx.currentTime + (when || 0);
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = type || "sine"; o.frequency.value = freq;
-    g.gain.setValueAtTime(gain || .12, t);
-    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(t); o.stop(t + dur + .02);
-  }catch(e){ /* audio unavailable: stay silent */ }
+/* ---------- shared SVG bits ---------- */
+function cloud(x, y, s, fill, op) {
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}" opacity="${op}">
+    <ellipse cx="0" cy="0" rx="46" ry="19"/><ellipse cx="-30" cy="7" rx="30" ry="14"/>
+    <ellipse cx="32" cy="7" rx="32" ry="15"/><ellipse cx="2" cy="-13" rx="30" ry="17"/></g>`;
 }
-const sndFound = () => { beep(880,.14,"sine",.14); beep(1318,.22,"sine",.12,.09); };
-const sndWrong = () => beep(160,.22,"sawtooth",.07);
-const sndHint  = () => beep(1046,.16,"triangle",.1);
-const sndWin   = () => [523,659,784,1046].forEach((f,i)=>beep(f,.3,"triangle",.13,i*.13));
+function bird(x, y, s, c) {
+  return `<path d="M ${x - 13 * s} ${y} Q ${x - 5 * s} ${y - 9 * s} ${x} ${y}
+    Q ${x + 5 * s} ${y - 9 * s} ${x + 13 * s} ${y}" fill="none" stroke="${c}"
+    stroke-width="${3 * s}" stroke-linecap="round"/>`;
+}
+function blossomCluster(cx, cy, r, colors, seed) {
+  const rand = rng(seed); let out = "";
+  for (let i = 0; i < 26; i++) {
+    const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * r;
+    const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.78;
+    const rad = 13 + rand() * 17;
+    out += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad)}" fill="${colors[i % colors.length]}" opacity="${0.82 + rand() * 0.18}"/>`;
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * r * 0.9;
+    out += `<circle cx="${f1(cx + Math.cos(a) * d)}" cy="${f1(cy + Math.sin(a) * d * 0.75)}" r="${f1(3 + rand() * 4)}" fill="#fff" opacity=".75"/>`;
+  }
+  return out;
+}
 
-/* ---------- rendering ---------- */
-function svgMarkup(side){
-  const lvl = LEVELS[levelIdx];
-  return `<svg viewBox="0 0 ${W} ${H}" role="img"
-      aria-label="${lvl.name} ${side==="L" ? "original" : "twin"} picture">
-    ${lvl.scene(side === "R", side)}
-    <g class="markers"></g><g class="fx"></g><g class="cursorLayer"></g>
+/* ============================================================
+   LEVEL 1 — Sakura Tea Garden
+   ============================================================ */
+function sceneGarden(v, p) {
+  const sunFill = pick(v, "#ffd23e", "#ff7a59");
+  const cluster = pick(v, ["#ffb7d5", "#ff9ec7", "#ffc9de", "#ff8fb8"],
+                          ["#e6dcff", "#d3c2ff", "#efe8ff", "#c4aef5"]);
+  const lanternGlow = pick(v, "#ffe9a3", "#5d6b7a");
+  const koiExtra = v ? "" : koi(438, 528, 1.15, "#ff7a3c", -18);
+  const umbrella = pick(v, "#e23b4e", "#1f9d8f");
+  const hanging = v ? "" : paperLantern(548, 252);
+  const cat = v ? "" : gardenCat(628, 462);
+
+  let petals = ""; const pr = rng(77);
+  for (let i = 0; i < 34; i++) {
+    const px = pr() * 800, py = 120 + pr() * 380;
+    petals += `<ellipse cx="${f1(px)}" cy="${f1(py)}" rx="5" ry="3.2"
+      fill="#ffc9de" opacity="${0.45 + pr() * 0.5}" transform="rotate(${f1(pr() * 180)} ${f1(px)} ${f1(py)})"/>`;
+  }
+  let ripples = ""; const rr = rng(31);
+  for (let i = 0; i < 16; i++)
+    ripples += `<ellipse cx="${f1(40 + rr() * 720)}" cy="${f1(478 + rr() * 105)}" rx="${f1(16 + rr() * 30)}" ry="3.4" fill="#ffffff" opacity="${0.14 + rr() * 0.22}"/>`;
+  let grass = ""; const gr = rng(9);
+  for (let i = 0; i < 60; i++) {
+    const x = gr() * 800, y = 428 + gr() * 34;
+    grass += `<path d="M ${f1(x)} ${f1(y)} q 2 -11 6 -15 M ${f1(x + 5)} ${f1(y)} q -1 -10 -5 -14" stroke="#4d9e57" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  }
+
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd8f2"/><stop offset=".55" stop-color="#cdeffb"/><stop offset="1" stop-color="#fdf3d8"/>
+    </linearGradient>
+    <linearGradient id="${p}pond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fc4c9"/><stop offset="1" stop-color="#2b7f9e"/>
+    </linearGradient>
+    <linearGradient id="${p}roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d6b7a"/><stop offset="1" stop-color="#274b59"/>
+    </linearGradient>
+    <radialGradient id="${p}sunGlow"><stop offset="0" stop-color="${sunFill}" stop-opacity=".55"/><stop offset="1" stop-color="${sunFill}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#${p}sky)"/>
+  <circle cx="668" cy="88" r="86" fill="url(#${p}sunGlow)"/>
+  <circle cx="668" cy="88" r="40" fill="${sunFill}" stroke="#fff3c4" stroke-width="5"/>
+  ${cloud(150, 78, 1, "#ffffff", .95)}${cloud(392, 56, .72, "#ffffff", .9)}${cloud(560, 128, .6, "#ffffff", .8)}
+  ${bird(268, 118, 1, "#3d5a73")}${bird(318, 96, .75, "#3d5a73")}${bird(478, 150, .85, "#3d5a73")}
+  <path d="M 40 400 L 268 168 L 496 400 Z" fill="#7fa8c9"/>
+  <path d="M 40 400 L 268 168 L 340 400 Z" fill="#93badd"/>
+  <path d="M 216 224 L 268 168 L 322 226 L 296 214 L 274 232 L 252 212 L 234 228 Z" fill="#ffffff"/>
+  <path d="M 0 402 Q 180 344 380 392 T 800 380 L 800 470 L 0 470 Z" fill="#8fce7e"/>
+  <path d="M 0 428 Q 240 384 480 420 T 800 412 L 800 486 L 0 486 Z" fill="#6fbb63"/>
+  <g>
+    <rect x="530" y="300" width="180" height="140" fill="#fff6e3" stroke="#d9c49a" stroke-width="3"/>
+    ${[552, 596, 640].map(x => `<rect x="${x}" y="318" width="34" height="66" rx="3" fill="#ffeec4" stroke="#8a6b42" stroke-width="4"/>
+      <path d="M ${x + 17} 318 V 384 M ${x} 351 H ${x + 34}" stroke="#8a6b42" stroke-width="2.5"/>`).join("")}
+    <rect x="596" y="392" width="48" height="48" fill="#7a4b2a"/>
+    <circle cx="634" cy="416" r="4" fill="#f2b544"/>
+    <rect x="522" y="288" width="196" height="14" rx="4" fill="#8a6b42"/>
+    <path d="M 492 292 Q 620 214 748 292 L 724 300 Q 620 244 516 300 Z" fill="url(#${p}roof)"/>
+    <path d="M 492 292 Q 620 214 748 292" fill="none" stroke="#1d3944" stroke-width="6" stroke-linecap="round"/>
+    <rect x="606" y="226" width="28" height="12" rx="5" fill="#274b59"/>
+    ${hanging}
+    ${paperLantern(692, 252)}
+    <rect x="540" y="440" width="160" height="12" rx="3" fill="#c9b48f"/>
+    <rect x="556" y="452" width="128" height="12" rx="3" fill="#b8a37e"/>
+  </g>
+  <path d="M 0 468 Q 200 448 420 464 T 800 458 L 800 600 L 0 600 Z" fill="url(#${p}pond)"/>
+  ${ripples}
+  <ellipse cx="150" cy="530" rx="42" ry="11" fill="#3f9e63"/><ellipse cx="138" cy="526" rx="15" ry="5" fill="#57b878"/>
+  <circle cx="168" cy="522" r="9" fill="#ff9ec7"/><circle cx="168" cy="522" r="4" fill="#ffd23e"/>
+  <ellipse cx="668" cy="548" rx="48" ry="12" fill="#3f9e63"/><circle cx="650" cy="540" r="8" fill="#ff9ec7"/>
+  ${koi(250, 548, 1.25, "#ff8a3c", 14)}${koi(560, 516, 1, "#ffffff", -10)}${koiExtra}
+  <g>
+    <path d="M 196 478 Q 348 396 500 478 L 500 496 Q 348 420 196 496 Z" fill="#c9403f"/>
+    <path d="M 196 478 Q 348 396 500 478" fill="none" stroke="#8f2727" stroke-width="7"/>
+    ${[228, 272, 316, 380, 424, 468].map(x => {
+      const y = 478 - Math.sin((x - 196) / 304 * Math.PI) * 74;
+      return `<rect x="${x - 4}" y="${f1(y - 30)}" width="8" height="34" rx="3" fill="#a83232"/>`;
+    }).join("")}
+    <path d="M 210 446 Q 348 372 486 446" fill="none" stroke="#a83232" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="348" cy="492" rx="120" ry="9" fill="#ffffff" opacity=".18"/>
+  </g>
+  <g>
+    <path d="M 348 404 L 348 436" stroke="#5b3a24" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 306 408 Q 348 362 390 408 Q 369 396 348 408 Q 327 396 306 408 Z" fill="${umbrella}"/>
+    <path d="M 348 368 L 348 408 M 322 384 L 340 406 M 374 384 L 356 406" stroke="rgba(0,0,0,.18)" stroke-width="2.5"/>
+    <circle cx="348" cy="414" r="9" fill="#f6c79b"/>
+    <path d="M 336 424 Q 348 418 360 424 L 364 452 L 332 452 Z" fill="#3d6b9e"/>
+  </g>
+  <g>
+    <path d="M 128 452 Q 118 360 96 292 Q 88 262 60 238 M 128 452 Q 140 356 178 296 Q 196 268 232 250 M 126 380 Q 110 330 74 306" stroke="#6b4226" stroke-width="17" fill="none" stroke-linecap="round"/>
+    <path d="M 128 452 Q 124 386 132 330" stroke="#7d4f2c" stroke-width="21" fill="none" stroke-linecap="round"/>
+    ${blossomCluster(96, 226, 74, ["#ffb7d5", "#ff9ec7", "#ffc9de"], 41)}
+    ${blossomCluster(196, 252, 62, ["#ff9ec7", "#ffb7d5", "#ffc9de"], 53)}
+    ${blossomCluster(146, 176, 66, cluster, 67)}
+  </g>
+  <g>
+    <path d="M 756 448 Q 750 386 728 338 M 756 448 Q 762 392 786 352" stroke="#6b4226" stroke-width="13" fill="none" stroke-linecap="round"/>
+    ${blossomCluster(724, 316, 52, ["#ffb7d5", "#ffc9de", "#ff9ec7"], 71)}
+    ${blossomCluster(782, 340, 42, ["#ff9ec7", "#ffb7d5", "#ffc9de"], 83)}
+  </g>
+  <g>
+    <ellipse cx="255" cy="472" rx="30" ry="7" fill="rgba(0,0,0,.16)"/>
+    <rect x="246" y="438" width="18" height="32" fill="#9aa7b1"/>
+    <rect x="232" y="428" width="46" height="11" rx="3" fill="#7e8c97"/>
+    <rect x="238" y="402" width="34" height="27" rx="4" fill="#aeb9c2"/>
+    <rect x="245" y="408" width="20" height="15" rx="3" fill="${lanternGlow}"/>
+    <path d="M 226 404 L 255 382 L 284 404 Z" fill="#7e8c97"/>
+    <circle cx="255" cy="378" r="6" fill="#7e8c97"/>
+  </g>
+  <g fill="#9aa7b1"><ellipse cx="66" cy="472" rx="42" ry="17"/><ellipse cx="96" cy="462" rx="26" ry="13" fill="#aeb9c2"/>
+  <ellipse cx="742" cy="478" rx="38" ry="15"/><ellipse cx="470" cy="470" rx="26" ry="11" fill="#aeb9c2"/></g>
+  <g fill="#d9c49a"><ellipse cx="452" cy="486" rx="24" ry="8"/><ellipse cx="498" cy="500" rx="22" ry="8"/><ellipse cx="540" cy="486" rx="20" ry="7"/></g>
+  <g stroke="#c9a86a" stroke-width="7" stroke-linecap="round">
+    ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M ${18 + i * 26} 448 V 402"/>`).join("")}
+    <path d="M 6 418 H 158" stroke-width="5"/>
+  </g>
+  ${grass}${petals}${cat}
   </svg>`;
 }
-function markerSvg(d){
-  const bx = d.x + d.r * .72, by = d.y - d.r * .72;
-  return `<g class="marker">
-    <circle class="marker-ring" cx="${d.x}" cy="${d.y}" r="${d.r}"/>
-    <circle class="marker-ring2" cx="${d.x}" cy="${d.y}" r="${d.r}"/>
-    <circle class="marker-badge" cx="${R2(bx)}" cy="${R2(by)}" r="14"/>
-    <path class="marker-check" d="M ${R2(bx-6)} ${R2(by)} l 4.4 4.6 l 7.6 -8.6"/>
-  </g>`;
+function koi(x, y, s, body, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <path d="M -34 0 Q -12 -13 16 -8 Q 34 -4 38 0 Q 34 5 16 9 Q -12 13 -34 0 Z" fill="${body}"/>
+    <path d="M -32 0 L -50 -13 Q -44 0 -50 13 Z" fill="${body}" opacity=".8"/>
+    <circle cx="8" cy="-3" r="6" fill="#e23b4e" opacity=".85"/>
+    <circle cx="28" cy="-2" r="2.6" fill="#1d2440"/>
+    <path d="M -4 8 Q 4 16 12 10" fill="${body}" opacity=".75"/></g>`;
 }
-function drawMarkers(){
-  const lvl = LEVELS[levelIdx];
-  const html = [...found].map(i => markerSvg(lvl.diffs[i])).join("");
-  document.querySelectorAll(".markers").forEach(g => g.innerHTML = html);
+function paperLantern(x, y) {
+  return `<g><path d="M ${x} ${y - 26} V ${y - 14}" stroke="#5b3a24" stroke-width="3"/>
+    <ellipse cx="${x}" cy="${y}" rx="17" ry="20" fill="#ff5a4e"/>
+    <path d="M ${x - 17} ${y} H ${x + 17} M ${x - 13} ${y - 12} Q ${x} ${y - 6} ${x + 13} ${y - 12} M ${x - 13} ${y + 12} Q ${x} ${y + 6} ${x + 13} ${y + 12}" stroke="#d63a30" stroke-width="2.4" fill="none"/>
+    <rect x="${x - 6}" y="${y - 23}" width="12" height="6" rx="2" fill="#f2b544"/>
+    <path d="M ${x} ${y + 20} v 12" stroke="#f2b544" stroke-width="3.4" stroke-linecap="round"/></g>`;
 }
-function drawCursor(){
-  document.querySelectorAll(".cursorLayer").forEach(g => g.innerHTML = "");
-  if (!cursor.visible || won) return;
-  const stage = cursor.panel === "L" ? stageL : stageR;
-  const layer = stage.querySelector(".cursorLayer");
-  if (layer) layer.innerHTML =
-    `<circle class="kb-cursor" cx="${cursor.x}" cy="${cursor.y}" r="30"/>
-     <circle class="kb-dot" cx="${cursor.x}" cy="${cursor.y}" r="3.6"/>`;
+function gardenCat(x, y) {
+  return `<g transform="translate(${x} ${y})">
+    <ellipse cx="0" cy="16" rx="24" ry="6" fill="rgba(0,0,0,.15)"/>
+    <path d="M 16 12 Q 40 10 38 -8" stroke="#e8913a" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="2" rx="19" ry="16" fill="#f2a54a"/>
+    <circle cx="-4" cy="-20" r="14" fill="#f2a54a"/>
+    <path d="M -16 -28 L -13 -42 L -4 -31 Z M 4 -31 L 10 -43 L 12 -28 Z" fill="#f2a54a"/>
+    <path d="M -13 -31 L -11 -38 L -7 -32 Z M 6 -32 L 9 -39 L 10 -31 Z" fill="#ffc9de"/>
+    <circle cx="-9" cy="-21" r="2.2" fill="#1d2440"/><circle cx="2" cy="-21" r="2.2" fill="#1d2440"/>
+    <path d="M -5 -15 q 2 2 4 0" stroke="#1d2440" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M -14 -2 h 26 M -13 6 h 24" stroke="#d97e2b" stroke-width="3.4" stroke-linecap="round"/>
+    <ellipse cx="-8" cy="16" rx="8" ry="4.5" fill="#f2a54a"/><ellipse cx="8" cy="16" rx="8" ry="4.5" fill="#f2a54a"/></g>`;
 }
-function fmtTime(sec){
-  sec = Math.max(0, Math.floor(sec));
-  return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0");
+
+/* ============================================================
+   LEVEL 2 — Desert Market at Dusk
+   ============================================================ */
+function sceneMarket(v, p) {
+  const lamp = pick(v, "#1f9d8f", "#d6336c");
+  const awning = pick(v, "#e23b4e", "#2f6fd0");
+  const blanket = pick(v, "#7c3aed", "#0e9594");
+  const amphora = v ? "" : clayPot(478, 486, 1.5, "#b45a32");
+  const dates = v ? "" : dateBunch(726, 196);
+  const windowGlow = pick(v, "#ffd97a", "#3a2c4f");
+  const rugDiamond = pick(v, "#f2b544", "#37c8a3");
+
+  let stars = ""; const sr = rng(123);
+  for (let i = 0; i < 46; i++)
+    stars += `<circle cx="${f1(sr() * 800)}" cy="${f1(sr() * 190)}" r="${f1(1 + sr() * 1.9)}" fill="#fff" opacity="${0.35 + sr() * 0.6}"/>`;
+  const lampColors = ["#f2b544", "#e8546d", "#37c8a3", lamp, "#f2b544", "#e8546d", "#7c3aed"];
+  let stringLights = `<path d="M -10 66 Q 400 168 810 52" fill="none" stroke="#3a2c4f" stroke-width="3.4"/>`;
+  for (let i = 0; i < 7; i++) {
+    const t = 0.08 + i * 0.14;
+    const x = -10 + 820 * t, y = (1 - t) * (1 - t) * 66 + 2 * (1 - t) * t * 168 + t * t * 52;
+    stringLights += `<path d="M ${f1(x)} ${f1(y)} v 12" stroke="#3a2c4f" stroke-width="2.6"/>
+      <circle cx="${f1(x)}" cy="${f1(y + 24)}" r="13" fill="${lampColors[i]}"/>
+      <circle cx="${f1(x)}" cy="${f1(y + 24)}" r="21" fill="${lampColors[i]}" opacity=".22"/>
+      <path d="M ${f1(x - 13)} ${f1(y + 24)} h 26 M ${f1(x)} ${f1(y + 11)} v 26" stroke="rgba(0,0,0,.16)" stroke-width="2.2"/>`;
+  }
+  const awningStripes = (x, y, w, c1) => {
+    let s = "";
+    for (let i = 0; i < 8; i++)
+      s += `<path d="M ${x + i * w / 8} ${y} h ${w / 8} l 7 34 h ${-w / 8} Z" fill="${i % 2 ? "#fff3da" : c1}"/>`;
+    return s + `<path d="M ${x - 4} ${y + 34} q ${w / 16} 13 ${w / 8} 0 ${Array.from({ length: 7 }, () => `q ${w / 16} 13 ${w / 8} 0`).join(" ")}" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="3"/>`;
+  };
+
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2d63"/><stop offset=".45" stop-color="#9c4a7d"/>
+      <stop offset=".78" stop-color="#ef7d54"/><stop offset="1" stop-color="#ffc46b"/>
+    </linearGradient>
+    <linearGradient id="${p}sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0c078"/><stop offset="1" stop-color="#d99a4e"/>
+    </linearGradient>
+    <radialGradient id="${p}sunGlow"><stop offset="0" stop-color="#ffd97a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd97a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#${p}sky)"/>
+  ${stars}
+  <circle cx="408" cy="330" r="150" fill="url(#${p}sunGlow)"/>
+  <circle cx="408" cy="336" r="56" fill="#ffdf8e"/>
+  <path d="M 736 62 a 30 30 0 1 0 22 50 a 24 24 0 1 1 -22 -50 Z" fill="#fdf3d8"/>
+  ${bird(150, 96, .9, "#2c2145")}${bird(206, 76, .7, "#2c2145")}${bird(596, 110, .8, "#2c2145")}
+  <path d="M 0 392 Q 190 322 400 378 T 800 356 L 800 600 L 0 600 Z" fill="#e8ab5e"/>
+  <path d="M 0 448 Q 260 392 520 436 T 800 428 L 800 600 L 0 600 Z" fill="url(#${p}sand)"/>
+  <g>
+    <rect x="52" y="150" width="26" height="252" fill="#e8cfa8"/>
+    <path d="M 44 152 L 65 96 L 86 152 Z" fill="#1f9d8f"/>
+    <circle cx="65" cy="92" r="6" fill="#f2b544"/>
+    <rect x="58" y="196" width="14" height="30" rx="7" fill="#5b4370"/>
+    <rect x="58" y="262" width="14" height="30" rx="7" fill="#ffd97a"/>
+    <rect x="92" y="300" width="176" height="128" fill="#f2ddba"/>
+    <path d="M 92 302 Q 180 196 268 302 Z" fill="#1f9d8f"/>
+    <path d="M 180 214 V 188" stroke="#f2b544" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="180" cy="182" r="7" fill="#f2b544"/>
+    <path d="M 112 302 Q 180 224 248 302" fill="none" stroke="#157f74" stroke-width="5"/>
+    <path d="M 152 428 V 352 Q 152 322 180 322 Q 208 322 208 352 V 428 Z" fill="#6b4226"/>
+    <path d="M 162 428 V 358 Q 162 336 180 336 Q 198 336 198 358 V 428 Z" fill="#8a5a33"/>
+    <path d="M 104 392 V 356 Q 104 338 118 338 Q 132 338 132 356 V 392 Z" fill="${windowGlow}" stroke="#c9a86a" stroke-width="3"/>
+    <path d="M 228 392 V 356 Q 228 338 242 338 Q 256 338 256 356 V 392 Z" fill="#ffd97a" stroke="#c9a86a" stroke-width="3"/>
+    <rect x="84" y="420" width="192" height="12" rx="4" fill="#d9b983"/>
+  </g>
+  ${palm(726, 452, 1.15)}${dates}
+  ${palm(300, 440, .8)}
+  <g>
+    <rect x="282" y="330" width="10" height="128" fill="#7a4b2a"/><rect x="438" y="330" width="10" height="128" fill="#7a4b2a"/>
+    ${awningStripes(268, 292, 196, awning)}
+    <rect x="282" y="408" width="166" height="16" rx="4" fill="#8a5a33"/>
+    <rect x="292" y="424" width="146" height="36" fill="#a06a3b"/>
+    ${fruitCrate(306, 386, "#ff8a3c")}${fruitCrate(360, 386, "#e23b4e")}${fruitCrate(410, 390, "#ffd23e")}
+    <g>
+      <rect x="330" y="430" width="72" height="88" rx="4" fill="#9c2b4a"/>
+      <rect x="338" y="438" width="56" height="72" fill="none" stroke="#f2b544" stroke-width="3"/>
+      <path d="M 366 448 L 388 474 L 366 500 L 344 474 Z" fill="${rugDiamond}"/>
+      <path d="M 366 460 L 378 474 L 366 488 L 354 474 Z" fill="#9c2b4a"/>
+      ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M ${336 + i * 12} 518 v 12" stroke="#f2b544" stroke-width="3" stroke-linecap="round"/>`).join("")}
+    </g>
+  </g>
+  ${clayPot(306, 500, 1.05, "#c96a3f")}${clayPot(338, 512, .8, "#2f8f83")}${amphora}
+  ${clayPot(516, 506, .95, "#a04a7d")}
+  <g><rect x="120" y="470" width="64" height="44" rx="4" fill="#a06a3b"/>
+     <path d="M 120 492 H 184 M 136 470 V 514 M 168 470 V 514" stroke="#7a4b2a" stroke-width="4"/>
+     ${fruitCrate(152, 458, "#ff8a3c")}</g>
+  <g>
+    <ellipse cx="628" cy="516" rx="104" ry="13" fill="rgba(90,50,10,.22)"/>
+    <path d="M 566 428 L 556 508 M 592 432 L 590 508 M 668 432 L 676 508 M 694 424 L 706 506" stroke="#c98d4e" stroke-width="17" stroke-linecap="round"/>
+    <path d="M 552 512 h 20 M 584 512 h 20 M 670 512 h 20 M 700 510 h 20" stroke="#a8743a" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 540 396 Q 536 348 586 340 Q 612 308 644 338 Q 700 332 712 378 Q 720 424 676 438 L 584 440 Q 544 436 540 396 Z" fill="#dda25e"/>
+    <path d="M 700 372 Q 742 348 748 300 Q 750 276 732 268" fill="none" stroke="#dda25e" stroke-width="30" stroke-linecap="round"/>
+    <g transform="translate(736 262)">
+      <ellipse cx="8" cy="0" rx="27" ry="16" fill="#e8b06a" transform="rotate(-14)"/>
+      <ellipse cx="30" cy="7" rx="13" ry="9" fill="#f0c078"/>
+      <circle cx="2" cy="-6" r="3.6" fill="#1d2440"/>
+      <path d="M -12 -13 l -4 -13 l 12 7 Z" fill="#dda25e"/>
+      <path d="M 26 13 q 6 4 12 1" stroke="#a8743a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="18" cy="16" r="5" fill="#e23b4e"/><path d="M 18 21 v 12" stroke="#f2b544" stroke-width="3.4" stroke-linecap="round"/>
+    </g>
+    <path d="M 544 392 Q 520 420 528 458" stroke="#c98d4e" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <circle cx="529" cy="464" r="9" fill="#8a5a33"/>
+    <g>
+      <path d="M 588 336 L 652 336 L 664 402 L 576 402 Z" fill="${blanket}"/>
+      <path d="M 584 368 H 658 M 580 388 H 662" stroke="#f2b544" stroke-width="5"/>
+      <path d="M 620 346 L 636 364 L 620 382 L 604 364 Z" fill="#f2b544"/>
+      ${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M ${584 + i * 13} 402 v 13" stroke="#f2b544" stroke-width="3.4" stroke-linecap="round"/>`).join("")}
+      <rect x="600" y="318" width="42" height="20" rx="7" fill="#8a5a33"/>
+    </g>
+    <path d="M 726 292 Q 668 330 646 352" stroke="#9c2b4a" stroke-width="4" fill="none"/>
+  </g>
+  <g fill="#c98d4e" opacity=".65">
+    <ellipse cx="210" cy="548" rx="70" ry="9"/><ellipse cx="470" cy="566" rx="90" ry="10"/><ellipse cx="700" cy="552" rx="64" ry="8"/>
+  </g>
+  <g stroke="#b97f3e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M 60 540 q 26 -10 52 0 M 380 540 q 26 -10 52 0 M 600 574 q 26 -10 52 0"/>
+  </g>
+  ${stringLights}
+  </svg>`;
 }
-function elapsed(){
-  return elapsedBase + (startAt ? (Date.now() - startAt)/1000 : 0) + penaltySec;
+function palm(x, y, s) {
+  const fronds = [-58, -34, -12, 12, 36, 60].map(a =>
+    `<path d="M 0 -238 Q ${a * 1.7} ${-272 + Math.abs(a) * .35} ${a * 2.6} ${-228 + Math.abs(a) * .9}" fill="none" stroke="#2e8f5b" stroke-width="11" stroke-linecap="round"/>`).join("");
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M 0 0 Q -14 -120 4 -236" fill="none" stroke="#8a5a33" stroke-width="21" stroke-linecap="round"/>
+    <path d="M -8 -60 q 14 6 26 0 M -11 -118 q 15 6 28 0 M -8 -176 q 14 6 26 0" stroke="#6f4525" stroke-width="5" fill="none"/>
+    ${fronds}
+    <circle cx="-8" cy="-230" r="11" fill="#6f4525"/><circle cx="14" cy="-226" r="10" fill="#7d4f2c"/></g>`;
 }
-function updateHud(){
+function dateBunch(x, y) {
+  let out = `<path d="M ${x} ${y - 34} V ${y - 8}" stroke="#2e8f5b" stroke-width="5"/>`;
+  const rand = rng(5);
+  for (let i = 0; i < 15; i++)
+    out += `<circle cx="${f1(x - 15 + rand() * 30)}" cy="${f1(y + rand() * 38)}" r="7.5" fill="${i % 3 ? "#ff8a3c" : "#f2b544"}"/>`;
+  return out;
+}
+function clayPot(x, y, s, c) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="26" rx="24" ry="5" fill="rgba(90,50,10,.25)"/>
+    <path d="M -13 -26 L 13 -26 L 10 -14 Q 26 -4 22 12 Q 17 27 0 27 Q -17 27 -22 12 Q -26 -4 -10 -14 Z" fill="${c}"/>
+    <rect x="-15" y="-31" width="30" height="8" rx="3.5" fill="${c}"/>
+    <path d="M -20 2 Q 0 10 20 2 M -18 14 Q 0 21 18 14" stroke="rgba(255,255,255,.55)" stroke-width="3.4" fill="none"/>
+    <path d="M -13 -18 Q -30 -8 -21 4 M 13 -18 Q 30 -8 21 4" stroke="${c}" stroke-width="6" fill="none"/></g>`;
+}
+function fruitCrate(x, y, c) {
+  return `<g transform="translate(${x} ${y})">
+    ${[[-16, 0], [0, -7], [16, 0], [-8, -13], [9, -13]].map(([dx, dy]) =>
+      `<circle cx="${dx}" cy="${dy}" r="11" fill="${c}"/><path d="M ${dx} ${dy - 11} q 3 -7 9 -8" stroke="#2e8f5b" stroke-width="3" fill="none"/>`).join("")}
+    <path d="M -28 4 L 28 4 L 22 26 L -22 26 Z" fill="#b07a42"/>
+    <path d="M -25 14 H 25" stroke="#8a5a33" stroke-width="3.4"/></g>`;
+}
+
+/* ============================================================
+   LEVEL 3 — Coral Reef Dive
+   ============================================================ */
+function sceneReef(v, p) {
+  const flag = pick(v, "#e23b4e", "#f2b544");
+  const shellPatch = pick(v, "#2e8f5b", "#e8913a");
+  const jellyExtra = v ? "" : jellyfish(668, 128, .95, "#ff9ec7");
+  const oddFish = pick(v, "#ff8a3c", "#9b5de5");
+  const chestOpen = !v;
+  const star = pick(v, "#ff8a3c", "#9b5de5");
+  const anemone = v ? "" : anemoneCoral(706, 438);
+
+  let bubbles = ""; const br = rng(2024);
+  for (let i = 0; i < 42; i++) {
+    const x = br() * 800, y = br() * 520, r = 2.5 + br() * 7;
+    bubbles += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
+      <circle cx="${f1(x - r * .35)}" cy="${f1(y - r * .35)}" r="${f1(r * .28)}" fill="rgba(255,255,255,.8)"/>`;
+  }
+  let plankton = ""; const pr = rng(88);
+  for (let i = 0; i < 70; i++)
+    plankton += `<circle cx="${f1(pr() * 800)}" cy="${f1(pr() * 560)}" r="${f1(.8 + pr() * 1.7)}" fill="#cdeffb" opacity="${0.25 + pr() * 0.5}"/>`;
+  const school = [[252, 268, 1], [306, 244, .9], [300, 300, 1.05], [356, 272, .85], [212, 308, .8], [398, 306, .75]]
+    .map(([x, y, s], i) => smallFish(x, y, s, i === 2 ? oddFish : "#ffb703")).join("");
+
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="${p}sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2fa8c9"/><stop offset=".5" stop-color="#17779e"/><stop offset="1" stop-color="#0b4a6e"/>
+    </linearGradient>
+    <linearGradient id="${p}sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2dfae"/><stop offset="1" stop-color="#dfc084"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#${p}sea)"/>
+  <g fill="#ffffff" opacity=".10">
+    <path d="M 90 0 L 190 0 L 110 470 L 10 470 Z"/><path d="M 300 0 L 368 0 L 330 470 L 252 470 Z"/>
+    <path d="M 540 0 L 640 0 L 660 470 L 548 470 Z"/>
+  </g>
+  <path d="M 0 26 Q 100 4 200 24 T 400 22 T 600 24 T 800 20 L 800 0 L 0 0 Z" fill="#bdf3ff" opacity=".55"/>
+  ${plankton}
+  <path d="M 560 470 Q 560 330 660 322 Q 770 330 776 470 L 712 470 Q 706 392 664 390 Q 618 392 616 470 Z" fill="#0e5a7d" opacity=".75"/>
+  <path d="M 0 486 Q 200 458 420 480 T 800 472 L 800 600 L 0 600 Z" fill="url(#${p}sand)"/>
+  <g fill="#cdb078" opacity=".7"><ellipse cx="180" cy="548" rx="86" ry="10"/><ellipse cx="520" cy="566" rx="104" ry="11"/><ellipse cx="730" cy="540" rx="66" ry="9"/></g>
+  <g>
+    <path d="M 52 128 Q 60 92 118 84 L 196 84 Q 248 94 254 128 Q 248 162 196 172 L 118 172 Q 60 164 52 128 Z" fill="#f7c65c"/>
+    <path d="M 60 104 Q 152 78 246 104 L 246 118 Q 152 94 60 118 Z" fill="#e8a83a"/>
+    <rect x="128" y="52" width="52" height="38" rx="12" fill="#f2b544"/>
+    <path d="M 154 52 V 26" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 154 22 L 200 33 L 154 47 Z" fill="${flag}"/>
+    ${[96, 146, 196].map(x => `<circle cx="${x}" cy="128" r="19" fill="#bdf3ff" stroke="#8a5a33" stroke-width="6"/>
+      <circle cx="${x - 6}" cy="121" r="5.5" fill="#ffffff" opacity=".9"/>`).join("")}
+    <path d="M 52 128 L 14 100 L 20 128 L 14 158 Z" fill="#e23b4e"/>
+    <circle cx="46" cy="128" r="9" fill="#8a5a33"/>
+    <path d="M 110 172 L 96 196 L 140 196 L 138 172 Z M 186 172 L 196 196 L 228 190 L 212 170 Z" fill="#e8a83a"/>
+    <circle cx="256" cy="128" r="10" fill="#fff3c4"/>
+    <path d="M 262 118 L 348 92 L 348 166 L 262 140 Z" fill="#fff3c4" opacity=".20"/>
+  </g>
+  <g>
+    <path d="M 356 226 Q 318 252 296 244 Q 310 214 348 202 Z" fill="#57a773"/>
+    <path d="M 512 232 Q 548 262 572 250 Q 556 218 520 208 Z" fill="#57a773"/>
+    <path d="M 384 252 Q 366 284 342 282 Q 352 252 376 240 Z" fill="#4c9668"/>
+    <ellipse cx="440" cy="206" rx="104" ry="66" fill="#3f8f5f"/>
+    <ellipse cx="440" cy="198" rx="92" ry="56" fill="#57a773"/>
+    <path d="M 440 146 L 492 172 L 492 226 L 440 252 L 388 226 L 388 172 Z" fill="${shellPatch}" opacity=".9"/>
+    <path d="M 388 172 L 356 196 L 388 226 M 492 172 L 524 196 L 492 226 M 440 146 V 252 M 388 199 H 492" stroke="#2e6b47" stroke-width="5" fill="none"/>
+    <circle cx="440" cy="199" r="17" fill="#f2dfae" opacity=".85"/>
+    <g transform="translate(552 190)">
+      <circle cx="0" cy="0" r="27" fill="#6fbb63"/>
+      <circle cx="10" cy="-7" r="4.4" fill="#1d2440"/><circle cx="11.6" cy="-8.6" r="1.5" fill="#fff"/>
+      <path d="M 12 10 Q 20 15 27 9" stroke="#2e6b47" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <circle cx="18" cy="3" r="6" fill="#ffb7d5" opacity=".8"/>
+    </g>
+  </g>
+  ${school}
+  ${smallFish(640, 300, 1.1, "#ff6b9d")}${smallFish(700, 348, .85, "#37c8a3")}
+  ${jellyfish(742, 108, .8, "#b8a9ff")}${jellyExtra}
+  ${coralBranch(86, 500, 1.15, "#ff7a8a")}${coralBranch(150, 516, .85, "#ff9e5e")}
+  ${seaweed(196, 522, 1)}${seaweed(40, 530, .8)}
+  <g><ellipse cx="118" cy="534" rx="56" ry="20" fill="#8a6bb8"/>
+     ${[[-30, -8], [-8, -16], [16, -10], [34, -2]].map(([dx, dy]) =>
+       `<circle cx="${118 + dx}" cy="${534 + dy}" r="8" fill="#b8a9ff"/><circle cx="${118 + dx}" cy="${534 + dy}" r="3.4" fill="#e6dcff"/>`).join("")}</g>
+  ${coralBranch(764, 512, 1, "#ff7a8a")}${seaweed(648, 528, .9)}
+  ${anemone}
+  <g transform="translate(548 492)">
+    <ellipse cx="0" cy="52" rx="76" ry="11" fill="rgba(60,40,10,.25)"/>
+    ${chestOpen ? `<path d="M -58 -18 Q -66 -74 -18 -84 L 40 -74 Q 58 -52 52 -22 L 40 -16 Q 30 -52 -14 -56 Q -44 -52 -46 -18 Z" fill="#7a4b2a"/>
+      <ellipse cx="0" cy="-20" rx="56" ry="17" fill="#5b3a24"/>
+      ${[[-36, -26], [-14, -34], [10, -30], [32, -24], [-24, -18], [20, -16]].map(([dx, dy], i) =>
+        `<circle cx="${dx}" cy="${dy}" r="10" fill="${i % 2 ? "#ffd23e" : "#f2b544"}" stroke="#c98d1e" stroke-width="2.4"/>`).join("")}
+      <path d="M -4 -44 l 9 12 l -9 12 l -9 -12 Z" fill="#37c8a3"/>
+      <circle cx="26" cy="-40" r="7" fill="#e8546d"/>`
+    : `<path d="M -58 -14 Q -58 -58 0 -58 Q 58 -58 58 -14 Z" fill="#8a5a33"/>
+       <path d="M -58 -34 Q 0 -50 58 -34" stroke="#6f4525" stroke-width="6" fill="none"/>`}
+    <rect x="-58" y="-16" width="116" height="66" rx="8" fill="#8a5a33"/>
+    <path d="M -58 6 H 58 M -58 30 H 58" stroke="#6f4525" stroke-width="5"/>
+    <rect x="-64" y="-20" width="128" height="13" rx="5" fill="#5b3a24"/>
+    <rect x="-13" y="-24" width="26" height="34" rx="6" fill="#f2b544" stroke="#c98d1e" stroke-width="3"/>
+    <circle cx="0" cy="-8" r="5.5" fill="#7a4b2a"/><rect x="-2.6" y="-8" width="5.2" height="11" fill="#7a4b2a"/>
+    ${[[-48, 44], [-30, 52], [38, 48], [56, 40]].map(([dx, dy]) =>
+      `<circle cx="${dx}" cy="${dy}" r="9" fill="#ffd23e" stroke="#c98d1e" stroke-width="2.2"/>`).join("")}
+  </g>
+  <g transform="translate(268 528) rotate(-12)">
+    <path d="M 0 -34 L 9 -12 L 33 -13 L 15 3 L 21 27 L 0 14 L -21 27 L -15 3 L -33 -13 L -9 -12 Z" fill="${star}" stroke="rgba(0,0,0,.14)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${[[0, -18], [-13, 2], [13, 2], [-7, 14], [8, 13], [0, 0]].map(([dx, dy]) =>
+      `<circle cx="${dx}" cy="${dy}" r="3" fill="#fff3da"/>`).join("")}
+  </g>
+  <g transform="translate(392 548)">
+    <path d="M -26 12 Q -30 -16 0 -20 Q 30 -16 26 12 Q 0 22 -26 12 Z" fill="#ffb7d5"/>
+    <path d="M -18 10 Q -14 -10 -4 -17 M 0 13 V -19 M 18 10 Q 14 -10 4 -17" stroke="#e87aa8" stroke-width="3" fill="none"/>
+  </g>
+  <g transform="translate(452 532)"><ellipse cx="0" cy="0" rx="17" ry="12" fill="#fff3da"/>
+    <path d="M -14 4 Q 0 -10 14 4 M -9 8 Q 0 -2 9 8" stroke="#e0cfa8" stroke-width="3" fill="none"/></g>
+  <g transform="translate(96 420) rotate(16)" stroke="#5d6b7a" stroke-width="10" fill="none" stroke-linecap="round">
+    <circle cx="0" cy="-52" r="13"/><path d="M 0 -40 V 46 M -30 -22 H 30"/>
+    <path d="M -44 18 Q -42 52 0 54 Q 42 52 44 18"/>
+    <path d="M -44 18 l -4 -18 M -44 18 l 18 -6 M 44 18 l 4 -18 M 44 18 l -18 -6" stroke-width="8"/>
+  </g>
+  ${bubbles}
+  </svg>`;
+}
+function smallFish(x, y, s, c) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M -26 0 Q -6 -16 18 -9 Q 32 -4 36 0 Q 32 5 18 10 Q -6 16 -26 0 Z" fill="${c}"/>
+    <path d="M -24 0 L -42 -15 Q -36 0 -42 15 Z" fill="${c}" opacity=".8"/>
+    <path d="M 2 -11 Q 8 0 2 12" stroke="#ffffff" stroke-width="6" fill="none" opacity=".85"/>
+    <circle cx="24" cy="-3" r="3.4" fill="#1d2440"/>
+    <path d="M -6 9 Q 2 19 12 12" fill="${c}" opacity=".8"/></g>`;
+}
+function jellyfish(x, y, s, c) {
+  return `<g transform="translate(${x} ${y}) scale(${s})" opacity=".92">
+    <path d="M -34 6 Q -36 -34 0 -38 Q 36 -34 34 6 Q 22 -4 12 6 Q 0 -5 -12 6 Q -22 -4 -34 6 Z" fill="${c}"/>
+    <ellipse cx="-11" cy="-20" rx="11" ry="7" fill="#ffffff" opacity=".5"/>
+    ${[-24, -12, 0, 12, 24].map(dx =>
+      `<path d="M ${dx} 8 Q ${dx - 8} 34 ${dx} 56 Q ${dx + 8} 76 ${dx - 2} 96" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round" opacity=".8"/>`).join("")}
+    <circle cx="-9" cy="-12" r="3" fill="#1d2440" opacity=".65"/><circle cx="9" cy="-12" r="3" fill="#1d2440" opacity=".65"/></g>`;
+}
+function coralBranch(x, y, s, c) {
+  return `<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" stroke-linecap="round" fill="none">
+    <path d="M 0 0 Q -4 -44 -20 -72 M 0 0 Q 2 -52 14 -88 M 0 0 Q -14 -30 -38 -44 M 0 0 Q 16 -28 38 -38" stroke-width="13"/>
+    <path d="M -20 -72 q -12 -8 -14 -24 M 14 -88 q 2 -16 14 -26 M -38 -44 q -14 -2 -22 -14 M 38 -38 q 14 -4 20 -18" stroke-width="9"/>
+    <g fill="${c}" stroke="none"><circle cx="-34" cy="-98" r="8"/><circle cx="29" cy="-116" r="8"/>
+    <circle cx="-62" cy="-60" r="7"/><circle cx="60" cy="-58" r="7"/><circle cx="-20" cy="-74" r="7"/><circle cx="14" cy="-90" r="7"/></g></g>`;
+}
+function seaweed(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke-linecap="round">
+    <path d="M 0 0 Q -16 -44 0 -88 Q 14 -126 2 -162" stroke="#2e8f5b" stroke-width="11"/>
+    <path d="M 22 0 Q 8 -36 24 -70 Q 36 -100 26 -130" stroke="#37a86b" stroke-width="9"/>
+    <path d="M -22 0 Q -34 -30 -22 -60 Q -12 -86 -20 -108" stroke="#27794d" stroke-width="8"/></g>`;
+}
+function anemoneCoral(x, y) {
+  let tentacles = ""; const rand = rng(17);
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2, r = 12 + rand() * 26;
+    const tx = Math.cos(a) * r, ty = Math.sin(a) * r * .55 - 14;
+    tentacles += `<path d="M 0 -8 Q ${f1(tx * .6)} ${f1(ty - 16)} ${f1(tx)} ${f1(ty - 26)}" stroke="#ff8fb8" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+      <circle cx="${f1(tx)}" cy="${f1(ty - 28)}" r="5" fill="#ffc9de"/>`;
+  }
+  return `<g transform="translate(${x} ${y})">
+    <ellipse cx="0" cy="16" rx="48" ry="20" fill="#c94f7c"/>${tentacles}
+    <circle cx="0" cy="-16" r="10" fill="#ffd23e"/></g>`;
+}
+
+/* ---------- level catalogue ---------- */
+const LEVELS = [
+  { name: "Sakura Tea Garden", sub: "Level 1 · a spring morning by the pond", scene: sceneGarden,
+    diffs: [
+      { x: 668, y: 88,  r: 52, label: "the sun changed colour" },
+      { x: 146, y: 176, r: 62, label: "the top blossom cluster changed colour" },
+      { x: 255, y: 414, r: 44, label: "the stone lantern went dark" },
+      { x: 438, y: 528, r: 52, label: "a koi fish swam away" },
+      { x: 348, y: 392, r: 52, label: "the umbrella changed colour" },
+      { x: 548, y: 252, r: 44, label: "a paper lantern vanished" },
+      { x: 628, y: 446, r: 48, label: "the cat wandered off" },
+    ] },
+  { name: "Desert Market at Dusk", sub: "Level 2 · lanterns, rugs and one patient camel", scene: sceneMarket,
+    diffs: [
+      { x: 400, y: 138, r: 46, label: "the middle string lantern changed colour" },
+      { x: 366, y: 312, r: 58, label: "the stall awning changed colour" },
+      { x: 620, y: 368, r: 56, label: "the camel's blanket changed colour" },
+      { x: 478, y: 478, r: 48, label: "the tall amphora disappeared" },
+      { x: 726, y: 206, r: 48, label: "the bunch of dates is gone" },
+      { x: 118, y: 368, r: 44, label: "a window went dark" },
+      { x: 366, y: 474, r: 50, label: "the rug's diamond changed colour" },
+    ] },
+  { name: "Coral Reef Dive", sub: "Level 3 · deep blue, bright coral, buried treasure", scene: sceneReef,
+    diffs: [
+      { x: 172, y: 34,  r: 46, label: "the submarine's flag changed colour" },
+      { x: 440, y: 199, r: 58, label: "the turtle's shell patch changed colour" },
+      { x: 668, y: 140, r: 56, label: "a jellyfish drifted away" },
+      { x: 300, y: 300, r: 48, label: "one fish in the school changed colour" },
+      { x: 548, y: 468, r: 62, label: "the treasure chest closed" },
+      { x: 268, y: 528, r: 48, label: "the starfish changed colour" },
+      { x: 706, y: 428, r: 54, label: "the pink anemone vanished" },
+    ] },
+];
+
+/* ---------- sound (WebAudio, no assets) ---------- */
+let audioCtx = null, soundOn = true;
+function tone(freq, t0, dur, type, vol) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || .16, audioCtx.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + t0 + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(audioCtx.currentTime + t0); o.stop(audioCtx.currentTime + t0 + dur);
+  } catch (e) { /* audio unavailable: play silently */ }
+}
+const sfx = {
+  found()  { tone(880, 0, .16, "sine", .18); tone(1318, .09, .22, "sine", .16); },
+  wrong()  { tone(196, 0, .22, "square", .07); tone(147, .1, .26, "square", .06); },
+  hint()   { tone(1046, 0, .14, "triangle", .15); tone(1568, .1, .2, "triangle", .13); },
+  win()    { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .13, .34, "triangle", .17)); },
+  click()  { tone(660, 0, .07, "triangle", .08); },
+};
+
+/* ---------- game state ---------- */
+const params = new URLSearchParams(location.search);
+const demoCount = Math.max(0, Math.min(6, parseInt(params.get("demo") || "0", 10) || 0));
+let levelIdx = Math.max(0, Math.min(2, (parseInt(params.get("level") || "1", 10) || 1) - 1));
+let found = new Set(), mistakes = 0, hintsLeft = 3, hintsUsed = 0;
+let penaltySec = 0, startAt = 0, frozenSec = null, finished = false;
+let completed = new Set();
+let cursor = { panel: 0, x: 400, y: 300, visible: false };
+let toastTimer = 0;
+
+const stages = [$("stageA"), $("stageB")];
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const elapsed = () => (frozenSec !== null ? frozenSec : (Date.now() - startAt) / 1000) + penaltySec;
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2100);
+}
+function showPenalty(txt) {
+  const el = $("penalty"); el.textContent = txt;
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+}
+
+function renderLevelButtons() {
+  $("levelBtns").innerHTML = LEVELS.map((l, i) =>
+    `<button class="lvl-btn ${i === levelIdx ? "active" : ""}" data-level="${i}">
+       ${i + 1}. ${l.name}${completed.has(i) ? ' <span class="done">★</span>' : ""}</button>`).join("");
+  document.querySelectorAll(".lvl-btn").forEach(b =>
+    b.addEventListener("click", () => { sfx.click(); startLevel(+b.dataset.level); }));
+}
+
+function startLevel(idx) {
+  levelIdx = idx;
+  const level = LEVELS[idx];
+  found = new Set(); mistakes = 0; hintsLeft = 3; hintsUsed = 0;
+  penaltySec = 0; finished = false; frozenSec = null; startAt = Date.now();
+  cursor = { panel: 0, x: 400, y: 300, visible: false };
+  $("overlay").classList.remove("show");
+  $("sceneName").textContent = level.name;
+  $("sceneSub").textContent = level.sub;
+  stages.forEach((stage, v) => {
+    stage.innerHTML = level.scene(v, v ? "b" : "a") +
+      `<div class="cursor-ring" data-cursor></div>`;
+  });
+  $("dots").innerHTML = level.diffs.map(() => `<span class="dot"></span>`).join("");
+  if (demoCount > 0) {
+    for (let i = 0; i < demoCount; i++) markFound(i, false);
+    mistakes = 1; hintsLeft = 2; hintsUsed = 1; frozenSec = 47;
+  }
+  renderLevelButtons(); updateHud();
+}
+
+function updateHud() {
   const total = LEVELS[levelIdx].diffs.length;
-  $("hudTime").textContent = fmtTime(elapsed());
-  $("hudFound").innerHTML = `${found.size}<small> / ${total}</small>`;
-  $("hudRemain").textContent = total - found.size;
+  $("hudTime").textContent = fmt(elapsed());
+  $("hudFound").textContent = found.size + " / " + total;
+  $("hudLeft").textContent = total - found.size;
   $("hudMiss").textContent = mistakes;
   $("hintCount").textContent = hintsLeft;
-  $("hintBtn").disabled = hintsLeft <= 0 || won;
-  $("progressFill").style.width = (found.size/total*100) + "%";
-  $("progressCap").textContent = won
-    ? "All differences found — level cleared!"
-    : `${total - found.size} difference${total-found.size===1?"":"s"} still hiding in the twin picture.`;
+  $("hintBtn").disabled = hintsLeft <= 0 || finished;
+  $("progressBar").style.width = (found.size / total * 100) + "%";
+  document.querySelectorAll("#dots .dot").forEach((d, i) => d.classList.toggle("on", i < found.size));
 }
-function toast(msg, kind){
-  const t = $("toast");
-  t.textContent = msg;
-  t.className = "toast show " + (kind || "");
-  clearTimeout(toast._id);
-  toast._id = setTimeout(()=> t.className = "toast", 2100);
-}
-function renderTabs(){
-  $("levelTabs").innerHTML = LEVELS.map((l,i)=>
-    `<button type="button" class="level-btn ${i===levelIdx?"active":""}" data-level="${i}">
-       ${i+1}. ${l.name}${cleared.has(i) ? '<span class="done">✓</span>' : ""}
-     </button>`).join("");
-  document.querySelectorAll(".level-btn").forEach(b =>
-    b.addEventListener("click", ()=> loadLevel(parseInt(b.dataset.level,10))));
-}
-function loadLevel(idx){
-  levelIdx = idx;
-  found = new Set(); mistakes = 0; hintsLeft = 3; penaltySec = 0;
-  elapsedBase = 0; startAt = null; won = false;
-  cursor = { panel:"L", x:400, y:300, visible:false };
-  $("overlay").classList.remove("show");
-  $("sceneNameL").textContent = LEVELS[idx].name;
-  $("sceneNameR").textContent = LEVELS[idx].name;
-  stageL.innerHTML = svgMarkup("L");
-  stageR.innerHTML = svgMarkup("R");
-  bindStage(stageL, "L"); bindStage(stageR, "R");
-  renderTabs(); drawMarkers(); drawCursor();
-  if (DEMO > 0){
-    for (let i = 0; i < DEMO; i++) found.add(i);
-    mistakes = 1; elapsedBase = 47; drawMarkers();
-  }
+setInterval(() => { if (!finished) $("hudTime").textContent = fmt(elapsed()); }, 250);
+
+function markFound(i, announce) {
+  found.add(i);
+  const d = LEVELS[levelIdx].diffs[i];
+  stages.forEach(stage => {
+    const m = document.createElement("div");
+    m.className = "marker";
+    m.style.left = (d.x / W * 100) + "%";
+    m.style.top = (d.y / H * 100) + "%";
+    const size = Math.max(46, d.r * 1.55);
+    m.style.width = (size / W * 100) + "%";
+    m.style.aspectRatio = "1";
+    stage.appendChild(m);
+  });
+  if (announce) toast("Found it — " + d.label + "!  " + (LEVELS[levelIdx].diffs.length - found.size) + " to go");
   updateHud();
-  clearInterval(timerId);
-  timerId = setInterval(()=>{ if (!won && DEMO === 0) updateHud(); }, 250);
 }
 
-/* ---------- gameplay ---------- */
-function ensureTimer(){
-  if (!startAt && !won && DEMO === 0) startAt = Date.now();
-}
-function guess(panel, x, y){
-  if (won) return;
-  ensureTimer();
-  const lvl = LEVELS[levelIdx];
+function guess(panel, x, y) {
+  if (finished) return;
+  const diffs = LEVELS[levelIdx].diffs;
   let best = -1, bestDist = Infinity;
-  lvl.diffs.forEach((d,i)=>{
+  diffs.forEach((d, i) => {
     if (found.has(i)) return;
     const dist = Math.hypot(x - d.x, y - d.y);
-    if (dist <= d.r && dist < bestDist){ best = i; bestDist = dist; }
+    if (dist <= d.r && dist < bestDist) { best = i; bestDist = dist; }
   });
-  if (best >= 0){
-    found.add(best);
-    drawMarkers(); sndFound();
-    const left = lvl.diffs.length - found.size;
-    toast(left > 0 ? `Found it! ${lvl.diffs[best].label}. ${left} to go.` : "That's the last one!", "good");
-    updateHud();
-    if (left === 0) winLevel();
-  } else {
-    mistakes++; penaltySec += 5; sndWrong();
-    const stage = panel === "L" ? stageL : stageR;
-    const fx = stage.querySelector(".fx");
-    if (fx){
-      const id = "wx" + Date.now();
-      fx.insertAdjacentHTML("beforeend",
-        `<g id="${id}"><line class="wrong-x" x1="${x-15}" y1="${y-15}" x2="${x+15}" y2="${y+15}"/>
-         <line class="wrong-x" x1="${x+15}" y1="${y-15}" x2="${x-15}" y2="${y+15}"/></g>`);
-      setTimeout(()=>{ const n = document.getElementById(id); if (n) n.remove(); }, 850);
-    }
-    const fig = panel === "L" ? $("panelL") : $("panelR");
-    fig.classList.remove("shake"); void fig.offsetWidth; fig.classList.add("shake");
-    toast("Not a difference — +5 seconds.", "bad");
-    updateHud();
+  if (best >= 0) {
+    sfx.found(); markFound(best, true);
+    if (found.size === diffs.length) winLevel();
+    return;
   }
-}
-function bindStage(stage, panel){
-  const svg = stage.querySelector("svg");
-  svg.addEventListener("click", e=>{
-    const r = svg.getBoundingClientRect();
-    guess(panel, (e.clientX - r.left)/r.width*W, (e.clientY - r.top)/r.height*H);
-  });
-}
-function useHint(){
-  if (won || hintsLeft <= 0) return;
-  ensureTimer();
-  const lvl = LEVELS[levelIdx];
-  const remaining = lvl.diffs.map((d,i)=>i).filter(i=>!found.has(i));
-  if (!remaining.length) return;
-  hintsLeft--; penaltySec += 10; sndHint();
-  const d = lvl.diffs[remaining[Math.floor(Math.random()*remaining.length)]];
-  document.querySelectorAll(".fx").forEach(fx=>{
-    const id = "hint" + Date.now() + Math.random().toString(36).slice(2,7);
-    fx.insertAdjacentHTML("beforeend",
-      `<circle id="${id}" class="hint-ring" cx="${d.x}" cy="${d.y}" r="${d.r + 14}"/>`);
-    setTimeout(()=>{ const n = document.getElementById(id); if (n) n.remove(); }, 1550);
-  });
-  toast("Hint used — +10 seconds. Look inside the ring!", "");
+  if (diffs.some((d, i) => found.has(i) && Math.hypot(x - d.x, y - d.y) <= d.r)) {
+    toast("Already found that one ✓"); return;
+  }
+  mistakes++; penaltySec += 5; sfx.wrong(); showPenalty("+5s");
+  const stage = stages[panel];
+  const xMark = document.createElement("div");
+  xMark.className = "wrong-x"; xMark.textContent = "✕";
+  xMark.style.left = (x / W * 100) + "%"; xMark.style.top = (y / H * 100) + "%";
+  stage.appendChild(xMark); setTimeout(() => xMark.remove(), 850);
+  stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+  toast("Not there — +5 seconds");
   updateHud();
 }
-function winLevel(){
-  won = true;
-  elapsedBase = elapsed(); startAt = null;
-  cleared.add(levelIdx);
-  renderTabs(); updateHud(); drawCursor(); sndWin();
-  const secs = Math.floor(elapsedBase);
-  const score = Math.max(100, 1000 - secs*2 - mistakes*50 - (3-hintsLeft)*75);
-  const stars = (mistakes === 0 && secs <= 120) ? 3 : (mistakes <= 3 && secs <= 240) ? 2 : 1;
-  $("winStars").innerHTML = "★".repeat(stars) + `<span class="off">${"★".repeat(3-stars)}</span>`;
-  $("winTitle").textContent = levelIdx === LEVELS.length-1 ? "You cleared every scene!" : "Level cleared!";
-  $("winText").textContent =
-    `${LEVELS[levelIdx].name} solved in ${fmtTime(secs)} with ${mistakes} mistake${mistakes===1?"":"s"} ` +
-    `and ${3-hintsLeft} hint${3-hintsLeft===1?"":"s"} used.`;
-  $("winScore").textContent = score;
-  $("nextBtn").textContent = levelIdx === LEVELS.length-1 ? "Play again from level 1" : "Next level →";
-  setTimeout(()=> $("overlay").classList.add("show"), 650);
+
+function useHint() {
+  if (finished || hintsLeft <= 0) return;
+  const remaining = LEVELS[levelIdx].diffs.map((d, i) => i).filter(i => !found.has(i));
+  if (!remaining.length) return;
+  hintsLeft--; hintsUsed++; penaltySec += 10; sfx.hint(); showPenalty("+10s");
+  const d = LEVELS[levelIdx].diffs[remaining[Math.floor(Math.random() * remaining.length)]];
+  stages.forEach(stage => {
+    const ring = document.createElement("div");
+    ring.className = "hint-ring";
+    ring.style.left = (d.x / W * 100) + "%"; ring.style.top = (d.y / H * 100) + "%";
+    ring.style.width = (Math.max(56, d.r * 1.7) / W * 100) + "%"; ring.style.aspectRatio = "1";
+    stage.appendChild(ring); setTimeout(() => ring.remove(), 1700);
+  });
+  toast("Hint: look inside the golden ring (+10s)");
+  updateHud();
 }
 
-/* ---------- controls ---------- */
-$("hintBtn").addEventListener("click", useHint);
-$("restartBtn").addEventListener("click", ()=> loadLevel(levelIdx));
-$("replayBtn").addEventListener("click", ()=> loadLevel(levelIdx));
-$("nextBtn").addEventListener("click", ()=> loadLevel((levelIdx + 1) % LEVELS.length));
-$("soundBtn").addEventListener("click", ()=>{
-  soundOn = !soundOn;
-  $("soundBtn").textContent = "Sound: " + (soundOn ? "On" : "Off");
-  $("soundBtn").setAttribute("aria-pressed", String(soundOn));
-  if (soundOn) sndHint();
+function winLevel() {
+  finished = true; frozenSec = (Date.now() - startAt) / 1000;
+  completed.add(levelIdx); sfx.win();
+  const secs = Math.round(elapsed());
+  const score = Math.max(100, 1000 - 2 * secs - 50 * mistakes - 75 * hintsUsed);
+  const stars = score >= 720 ? 3 : score >= 480 ? 2 : 1;
+  $("winTitle").textContent = levelIdx === LEVELS.length - 1 ? "You cleared every scene! 🏆" : "Level complete! 🎉";
+  $("winSub").textContent = LEVELS[levelIdx].name + " — all 7 differences found.";
+  $("winStars").innerHTML = [1, 2, 3].map(i => `<span class="${i <= stars ? "lit" : ""}">★</span>`).join("");
+  $("winScore").textContent = score;
+  $("winTime").textContent = fmt(secs);
+  $("winMiss").textContent = mistakes;
+  $("winHints").textContent = hintsUsed;
+  $("nextBtn").textContent = levelIdx === LEVELS.length - 1 ? "↺ Back to level 1" : "Next level →";
+  renderLevelButtons(); updateHud();
+  setTimeout(() => { $("overlay").classList.add("show"); launchConfetti(); }, 650);
+}
+
+/* a little celebration inside the win card */
+function launchConfetti() {
+  const card = $("winCard");
+  card.querySelectorAll(".confetti").forEach(c => c.remove());
+  const colors = ["#e8546d", "#1f9d8f", "#f2b544", "#7c3aed", "#37c8a3", "#ff8a3c"];
+  for (let i = 0; i < 46; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.left = (Math.random() * 96) + "%";
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDuration = (1.5 + Math.random() * 1.4) + "s";
+    piece.style.animationDelay = (Math.random() * 0.45) + "s";
+    if (i % 3 === 0) piece.style.borderRadius = "50%";
+    card.appendChild(piece);
+    setTimeout(() => piece.remove(), 3600);
+  }
+}
+
+/* ---------- input: mouse ---------- */
+stages.forEach((stage, panel) => {
+  stage.addEventListener("click", e => {
+    const rect = stage.getBoundingClientRect();
+    guess(panel, (e.clientX - rect.left) / rect.width * W, (e.clientY - rect.top) / rect.height * H);
+  });
 });
-document.addEventListener("keydown", e=>{
-  const step = e.shiftKey ? 5 : 20;
-  const k = e.key;
-  if (k === "Tab"){ e.preventDefault(); cursor.panel = cursor.panel === "L" ? "R" : "L"; cursor.visible = true; }
-  else if (k.startsWith("Arrow")){
-    e.preventDefault(); cursor.visible = true;
-    if (k === "ArrowLeft")  cursor.x = Math.max(0, cursor.x - step);
-    if (k === "ArrowRight") cursor.x = Math.min(W, cursor.x + step);
-    if (k === "ArrowUp")    cursor.y = Math.max(0, cursor.y - step);
-    if (k === "ArrowDown")  cursor.y = Math.min(H, cursor.y + step);
-  }
-  else if (k === "Enter" || k === " "){
-    if (document.activeElement && document.activeElement.tagName === "BUTTON" && !cursor.visible) return;
-    e.preventDefault(); cursor.visible = true;
-    guess(cursor.panel, cursor.x, cursor.y);
-  }
-  else if (k === "h" || k === "H") useHint();
-  else if (k === "r" || k === "R") loadLevel(levelIdx);
-  else if (["1","2","3"].includes(k)) loadLevel(parseInt(k,10) - 1);
-  else return;
-  drawCursor();
+$("hintBtn").addEventListener("click", useHint);
+$("restartBtn").addEventListener("click", () => { sfx.click(); startLevel(levelIdx); });
+$("replayBtn").addEventListener("click", () => startLevel(levelIdx));
+$("nextBtn").addEventListener("click", () => startLevel((levelIdx + 1) % LEVELS.length));
+$("soundBtn").addEventListener("click", e => {
+  soundOn = !soundOn; e.currentTarget.textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) sfx.click();
 });
 
-loadLevel(levelIdx);
+/* ---------- input: keyboard ---------- */
+function drawCursor() {
+  stages.forEach((stage, panel) => {
+    const ring = stage.querySelector("[data-cursor]");
+    if (!ring) return;
+    const on = cursor.visible && cursor.panel === panel;
+    ring.style.display = on ? "block" : "none";
+    if (on) { ring.style.left = (cursor.x / W * 100) + "%"; ring.style.top = (cursor.y / H * 100) + "%"; }
+  });
+}
+document.addEventListener("keydown", e => {
+  const step = e.shiftKey ? 8 : 34;
+  const k = e.key;
+  if (k.startsWith("Arrow")) {
+    e.preventDefault(); cursor.visible = true;
+    if (k === "ArrowLeft")  cursor.x = Math.max(16, cursor.x - step);
+    if (k === "ArrowRight") cursor.x = Math.min(W - 16, cursor.x + step);
+    if (k === "ArrowUp")    cursor.y = Math.max(16, cursor.y - step);
+    if (k === "ArrowDown")  cursor.y = Math.min(H - 16, cursor.y + step);
+    drawCursor();
+  } else if (k === "Enter" || k === " ") {
+    if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+    e.preventDefault(); cursor.visible = true; drawCursor();
+    guess(cursor.panel, cursor.x, cursor.y);
+  } else if (k === "Tab") {
+    e.preventDefault(); cursor.panel = 1 - cursor.panel; cursor.visible = true; drawCursor();
+    stages[cursor.panel].focus();
+  } else if (k === "h" || k === "H") useHint();
+  else if (k === "r" || k === "R") startLevel(levelIdx);
+  else if (k >= "1" && k <= "3") startLevel(+k - 1);
+});
+
+/* exposed for automated verification */
+window.__game = { LEVELS, guess, useHint, startLevel,
+  state: () => ({ level: levelIdx, found: found.size, mistakes, hintsLeft, finished }) };
+
+startLevel(levelIdx);
 </script>
 </body>
 </html>

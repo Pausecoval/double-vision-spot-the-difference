@@ -1,5 +1,7 @@
-// Double Vision — Spot the Difference (Node 22, standard library only): the game is this
-// directory's game/ folder, a single self-contained game/index.html a desktop browser loads
+// Double Vision — Spot the Difference (Node 22, standard library only): three hand-drawn
+// SVG scenes (sakura tea garden, desert market at dusk, coral reef), seven differences
+// hidden in each twin picture. The game is this directory's game/ folder, a single
+// self-contained game/index.html a desktop browser loads
 // offline (inline CSS/JS, scenes drawn as SVG, no library and no network request), and this
 // program hands it in. It copies game/ and screenshots/ from beside this file to /output and
 // writes /output/dossier.json, the summary the judge reads, with the vendored make.fun library
