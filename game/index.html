@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Double Vision — Spot the Difference</title>
+<style>
+  :root{
+    --bg:#0d1b2e; --bg2:#12283f; --card:#16293f; --card2:#1b324e;
+    --ink:#eef6ff; --muted:#9db8d2; --accent:#ffb703; --accent2:#2ec4b6;
+    --good:#37d67a; --bad:#ff5d5d; --line:rgba(255,255,255,.12);
+    --radius:18px; --shadow:0 18px 44px rgba(0,0,0,.42);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1100px 520px at 12% -10%, rgba(46,196,182,.20), transparent 60%),
+      radial-gradient(900px 500px at 95% 0%, rgba(255,183,3,.14), transparent 55%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink); min-height:100vh; padding:22px 18px 30px;
+  }
+  .wrap{max-width:1560px;margin:0 auto}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .logo{width:54px;height:54px;flex:0 0 auto}
+  h1{font-size:32px;margin:0;letter-spacing:.4px;line-height:1.05}
+  h1 .thin{color:var(--accent)}
+  .tagline{color:var(--muted);margin:3px 0 0;font-size:15px}
+  .spacer{flex:1}
+  .levels{display:flex;gap:8px;flex-wrap:wrap}
+  .level-btn{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--ink);padding:10px 16px;border-radius:999px;font-size:15px;font-weight:600;
+    cursor:pointer;transition:all .15s ease;
+  }
+  .level-btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+  .level-btn.active{background:var(--accent);border-color:var(--accent);color:#231a00}
+  .level-btn .done{color:var(--good);margin-left:6px}
+  .level-btn.active .done{color:#0c5a2c}
+  .hud{
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 16px;box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .chip{
+    display:flex;align-items:baseline;gap:8px;background:rgba(0,0,0,.24);
+    border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:118px;
+  }
+  .chip .k{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+  .chip .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .chip .v small{font-size:14px;color:var(--muted);font-weight:600}
+  .chip.remain .v{color:var(--accent)}
+  .progress{flex:1;min-width:180px}
+  .progress .bar{height:12px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;border:1px solid var(--line)}
+  .progress .fill{height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent2),var(--good));transition:width .45s ease}
+  .progress .cap{font-size:12px;color:var(--muted);margin-top:5px;letter-spacing:.4px}
+  .btn{
+    appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.07);
+    color:var(--ink);padding:11px 18px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,.14)}
+  .btn.primary{background:var(--accent2);border-color:var(--accent2);color:#04302b}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}}
+  figure.panel{
+    margin:0;background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:12px;
+    box-shadow:var(--shadow);position:relative;
+  }
+  figure.panel.shake{animation:shake .38s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  figcaption{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px}
+  figcaption .name{font-weight:800;letter-spacing:1.4px;text-transform:uppercase;font-size:13px;color:var(--muted)}
+  figcaption .scene{font-weight:700;font-size:15px}
+  .stage{border-radius:12px;overflow:hidden;line-height:0;background:#000}
+  .stage svg{width:100%;height:auto;display:block;cursor:crosshair}
+  .marker-ring{fill:none;stroke:#fff;stroke-width:7;opacity:.92}
+  .marker-ring2{fill:none;stroke:var(--good);stroke-width:3.5}
+  .marker-badge{fill:var(--good);stroke:#fff;stroke-width:2.5}
+  .marker-check{fill:none;stroke:#06351a;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+  .hint-ring{fill:none;stroke:var(--accent);stroke-width:5;stroke-dasharray:10 8;
+    animation:hintpulse 1.5s ease forwards}
+  @keyframes hintpulse{0%{opacity:0}18%{opacity:1}70%{opacity:1}100%{opacity:0}}
+  .wrong-x{stroke:var(--bad);stroke-width:6;stroke-linecap:round;animation:wrongfade .8s ease forwards}
+  @keyframes wrongfade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+  .kb-cursor{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:7 6;pointer-events:none}
+  .kb-dot{fill:var(--accent);pointer-events:none}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;
+    background:#0a1624;border:1px solid var(--line);color:var(--ink);
+    padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;
+    box-shadow:var(--shadow);transition:all .25s ease;pointer-events:none;z-index:40;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{border-color:rgba(255,93,93,.6);color:#ffd7d7}
+  .toast.good{border-color:rgba(55,214,122,.6);color:#d9ffe6}
+  footer{margin-top:16px;color:var(--muted);font-size:13.5px;line-height:1.65;
+    display:flex;gap:22px;flex-wrap:wrap}
+  kbd{background:rgba(255,255,255,.1);border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:6px;padding:1px 7px;font-family:inherit;font-size:12.5px;color:var(--ink)}
+  .overlay{
+    position:fixed;inset:0;background:rgba(5,12,20,.68);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .overlay.show{display:flex}
+  .modal{
+    background:linear-gradient(180deg,#1d3855,#152a42);border:1px solid var(--line);
+    border-radius:22px;box-shadow:var(--shadow);max-width:480px;width:100%;
+    padding:34px 36px;text-align:center;animation:pop .3s ease;
+  }
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal .stars{font-size:44px;letter-spacing:8px;color:var(--accent);line-height:1}
+  .modal .stars .off{color:rgba(255,255,255,.18)}
+  .modal h2{margin:14px 0 6px;font-size:30px}
+  .modal p{color:var(--muted);margin:6px 0;font-size:16px;line-height:1.55}
+  .modal .score{font-size:40px;font-weight:900;color:var(--accent2);margin:10px 0 2px}
+  .modal .row{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="26" cy="26" r="17" fill="none" stroke="#ffb703" stroke-width="6"/>
+      <circle cx="26" cy="26" r="6" fill="#2ec4b6"/>
+      <line x1="39" y1="39" x2="56" y2="56" stroke="#ffb703" stroke-width="8" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Double <span class="thin">Vision</span></h1>
+      <p class="tagline">Spot the 7 differences hiding in each twin scene.</p>
+    </div>
+    <div class="spacer"></div>
+    <nav class="levels" id="levelTabs" aria-label="Levels"></nav>
+  </header>
+
+  <section class="hud" aria-label="Game status">
+    <div class="chip"><span class="k">Time</span><span class="v" id="hudTime">0:00</span></div>
+    <div class="chip"><span class="k">Found</span><span class="v" id="hudFound">0<small> / 7</small></span></div>
+    <div class="chip remain"><span class="k">Remaining</span><span class="v" id="hudRemain">7</span></div>
+    <div class="chip"><span class="k">Mistakes</span><span class="v" id="hudMiss">0</span></div>
+    <div class="progress">
+      <div class="bar"><div class="fill" id="progressFill"></div></div>
+      <div class="cap" id="progressCap">Find all 7 differences to clear the level.</div>
+    </div>
+    <button class="btn primary" id="hintBtn" type="button">Hint (<span id="hintCount">3</span>)</button>
+    <button class="btn" id="restartBtn" type="button">Restart</button>
+    <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: On</button>
+  </section>
+
+  <main class="panels">
+    <figure class="panel" id="panelL">
+      <figcaption><span class="name">Original</span><span class="scene" id="sceneNameL"></span></figcaption>
+      <div class="stage" id="stageL"></div>
+    </figure>
+    <figure class="panel" id="panelR">
+      <figcaption><span class="name">The Twin</span><span class="scene" id="sceneNameR"></span></figcaption>
+      <div class="stage" id="stageR"></div>
+    </figure>
+  </main>
+
+  <footer>
+    <span><strong style="color:var(--ink)">How to play:</strong> click a difference in either picture. A wrong click adds <strong style="color:var(--bad)">+5s</strong>; a hint adds <strong style="color:var(--accent)">+10s</strong>.</span>
+    <span>Keyboard: <kbd>←↑↓→</kbd> move the ring, <kbd>Enter</kbd> guess, <kbd>Tab</kbd> switch picture, <kbd>H</kbd> hint, <kbd>R</kbd> restart, <kbd>1</kbd>–<kbd>3</kbd> levels.</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="stars" id="winStars">★★★</div>
+    <h2 id="winTitle">Level cleared!</h2>
+    <p id="winText"></p>
+    <div class="score" id="winScore">0</div>
+    <p style="margin-top:0">points</p>
+    <div class="row">
+      <button class="btn" id="replayBtn" type="button">Replay level</button>
+      <button class="btn primary" id="nextBtn" type="button">Next level →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Double Vision — a spot-the-difference game.
+   Every scene is drawn procedurally as inline SVG. Each level
+   renders the same scene twice; the right-hand "twin" flips
+   exactly seven details, listed in the level's diffs array
+   (centre + click radius in the 800x600 scene space).
+   ============================================================ */
+const W = 800, H = 600;
+
+/* ---------- tiny SVG helpers ---------- */
+const R2 = n => Math.round(n * 10) / 10;
+function starsField(seed, count, ymax, color){
+  let s = "", x = seed;
+  const rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+  for (let i = 0; i < count; i++){
+    const cx = R2(rnd() * W), cy = R2(rnd() * ymax), r = R2(1 + rnd() * 1.9), o = R2(.35 + rnd() * .65);
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="${o}"/>`;
+  }
+  return s;
+}
+function pine(x, baseY, h, dark, light, snow){
+  const w = h * .42;
+  let s = `<rect x="${x - h*.035}" y="${baseY - h*.14}" width="${h*.07}" height="${h*.16}" fill="#5b3a24"/>`;
+  const tiers = [[0,.30,1],[.30,.58,.78],[.56,.86,.54],[.78,1,.30]];
+  tiers.forEach((t,i)=>{
+    const yb = baseY - h*t[0], yt = baseY - h*t[1], hw = w/2*t[2];
+    s += `<polygon points="${R2(x-hw)},${R2(yb)} ${R2(x+hw)},${R2(yb)} ${x},${R2(yt)}" fill="${i%2?light:dark}"/>`;
+    if (snow) s += `<polygon points="${R2(x-hw*.55)},${R2(yb-(yb-yt)*.42)} ${R2(x+hw*.55)},${R2(yb-(yb-yt)*.42)} ${x},${R2(yt)}" fill="#ffffff" opacity=".85"/>`;
+  });
+  return s;
+}
+function gull(x, y, s, color){
+  return `<path d="M ${x-s} ${y} Q ${x-s*.45} ${y-s*.75} ${x} ${y} Q ${x+s*.45} ${y-s*.75} ${x+s} ${y}"
+    fill="none" stroke="${color}" stroke-width="${Math.max(2.4,s*.16)}" stroke-linecap="round"/>`;
+}
+function cloud(x, y, s, fill, op){
+  return `<g fill="${fill}" opacity="${op}">
+    <ellipse cx="${x}" cy="${y}" rx="${58*s}" ry="${21*s}"/>
+    <ellipse cx="${x-38*s}" cy="${y+7*s}" rx="${36*s}" ry="${16*s}"/>
+    <ellipse cx="${x+40*s}" cy="${y+7*s}" rx="${40*s}" ry="${17*s}"/>
+    <ellipse cx="${x+4*s}" cy="${y-13*s}" rx="${34*s}" ry="${18*s}"/></g>`;
+}
+function smoke(x, y, s, color){
+  return `<g fill="${color}">
+    <circle cx="${x}" cy="${y}" r="${9*s}" opacity=".75"/>
+    <circle cx="${x+11*s}" cy="${y-17*s}" r="${12*s}" opacity=".6"/>
+    <circle cx="${x+26*s}" cy="${y-36*s}" r="${15*s}" opacity=".45"/>
+    <circle cx="${x+45*s}" cy="${y-54*s}" r="${18*s}" opacity=".3"/></g>`;
+}
+
+/* ============================================================
+   LEVEL 1 — Harbor Morning (seaside town)
+   diffs: sun / lighthouse beam / boat flag / lit window /
+          missing gull / umbrella colours / chimney smoke
+   ============================================================ */
+function sceneHarbor(R, u){
+  const sunR = R ? 29 : 43;
+  let rays = "";
+  if (!R) for (let i = 0; i < 12; i++){
+    const a = i * Math.PI / 6;
+    rays += `<line x1="${R2(690+Math.cos(a)*54)}" y1="${R2(92+Math.sin(a)*54)}"
+      x2="${R2(690+Math.cos(a)*72)}" y2="${R2(92+Math.sin(a)*72)}"
+      stroke="#ffb703" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;
+  }
+  const houses = [
+    {x:548,w:76,h:96,wall:"#ffe3c2",roof:"#e76f51"},
+    {x:632,w:84,h:122,wall:"#d8f0e6",roof:"#2a9d8f"},
+    {x:724,w:66,h:86,wall:"#fde2e4",roof:"#c9184a"}
+  ];
+  let houseSvg = "";
+  houses.forEach((hs,hi)=>{
+    const top = 482 - hs.h;
+    houseSvg += `<rect x="${hs.x}" y="${top}" width="${hs.w}" height="${hs.h}" rx="4" fill="${hs.wall}"/>`;
+    houseSvg += `<polygon points="${hs.x-8},${top+4} ${hs.x+hs.w+8},${top+4} ${hs.x+hs.w/2},${top-40}" fill="${hs.roof}"/>`;
+    houseSvg += `<rect x="${hs.x+hs.w/2-11}" y="${482-42}" width="22" height="42" rx="9" fill="#7a4a2b"/>`;
+    const wins = [[hs.x+13,top+22],[hs.x+hs.w-31,top+22],[hs.x+13,top+58],[hs.x+hs.w-31,top+58]];
+    wins.forEach((wn,wi)=>{
+      const lit = (hi===1 && wi===0) ? !R : (wi%2===0);
+      houseSvg += `<rect x="${wn[0]}" y="${wn[1]}" width="18" height="22" rx="3"
+        fill="${lit ? "#ffd166" : "#1d3557"}" stroke="#ffffff" stroke-width="2.4"/>`;
+    });
+  });
+  const umb = (x,y,c1,c2)=>`
+    <line x1="${x}" y1="${y}" x2="${x+7}" y2="${y+52}" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/>
+    <path d="M ${x-58} ${y+6} A 60 60 0 0 1 ${x+58} ${y+6} L ${x+38} ${y-3} L ${x+19} ${y+6} L ${x} ${y-3} L ${x-19} ${y+6} L ${x-38} ${y-3} Z" fill="${c1}"/>
+    <path d="M ${x-38} ${y-3} A 60 60 0 0 1 ${x} ${y-52} L ${x} ${y-3} Z" fill="${c2}"/>
+    <path d="M ${x+38} ${y-3} A 60 60 0 0 0 ${x} ${y-52} L ${x} ${y-3} Z" fill="${c2}" opacity=".55"/>`;
+  let waves = "";
+  for (let i = 0; i < 9; i++){
+    const y = 330 + i*17, off = (i%2)*46;
+    waves += `<path d="M ${150+off} ${y} q 22 -9 44 0 t 44 0 t 44 0" fill="none"
+      stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="${.5 - i*.035}"/>`;
+  }
+  return `
+  <defs>
+    <linearGradient id="sky${u}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3f4"/><stop offset=".65" stop-color="#cdeffd"/><stop offset="1" stop-color="#fef3d8"/>
+    </linearGradient>
+    <linearGradient id="sea${u}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a9d8f"/><stop offset="1" stop-color="#17647a"/>
+    </linearGradient>
+    <linearGradient id="sand${u}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6dfae"/><stop offset="1" stop-color="#eec27f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky${u})"/>
+  ${rays}<circle cx="690" cy="92" r="${sunR}" fill="#ffd60a" stroke="#ffb703" stroke-width="5"/>
+  ${cloud(150,84,1,"#ffffff",.95)}${cloud(415,58,.8,"#ffffff",.9)}${cloud(585,150,.62,"#ffffff",.85)}
+  ${gull(248,128,17,"#33546e")}${gull(322,96,13,"#33546e")}${R ? "" : gull(518,152,15,"#33546e")}
+  <path d="M0 300 Q 180 262 360 292 T 800 282 V600 H0 Z" fill="#7fb069" opacity=".55"/>
+  <rect x="0" y="302" width="800" height="182" fill="url(#sea${u})"/>
+  ${waves}
+  <g>
+    <polygon points="352,428 512,428 484,462 382,462" fill="#9c6644"/>
+    <rect x="352" y="420" width="160" height="11" rx="5" fill="#7a4a2b"/>
+    <line x1="432" y1="300" x2="432" y2="428" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="440,312 440,414 508,414" fill="#ffffff"/>
+    <polygon points="424,332 424,414 368,414" fill="#ffe8d6"/>
+    <polygon points="440,312 440,414 508,414" fill="none" stroke="#d9c7a7" stroke-width="2"/>
+    ${R ? "" : `<polygon points="432,298 464,307 432,317" fill="#e63946"/>`}
+    <circle cx="404" cy="445" r="6" fill="#ffd166"/><circle cx="436" cy="445" r="6" fill="#ffd166"/><circle cx="468" cy="445" r="6" fill="#ffd166"/>
+    <path d="M340 470 q 30 12 62 2 M452 472 q 34 10 66 -2" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <g>
+    <polygon points="28,492 176,492 148,442 58,442" fill="#6c757d"/>
+    <polygon points="58,442 148,442 132,420 76,420" fill="#868e96"/>
+    <polygon points="78,428 128,428 119,238 87,238" fill="#ffffff"/>
+    <polygon points="84,368 122,368 119,318 87,318" fill="#e63946"/>
+    <polygon points="89,278 117,278 119,238 87,238" fill="#e63946"/>
+    <rect x="80" y="222" width="46" height="18" rx="4" fill="#343a40"/>
+    <rect x="88" y="188" width="30" height="36" rx="4" fill="${R ? "#5b7a8c" : "#ffd60a"}" stroke="#343a40" stroke-width="4"/>
+    <polygon points="78,190 128,190 103,160" fill="#c9184a"/>
+    ${R ? "" : `<polygon points="120,196 300,158 300,238" fill="#ffe66d" opacity=".38"/>`}
+    <rect x="96" y="392" width="15" height="24" rx="7" fill="#33546e"/>
+  </g>
+  <path d="M520 482 Q 660 438 800 470 V600 H520 Z" fill="#8fbf6f"/>
+  <rect x="574" y="330" width="15" height="34" fill="#9c6644"/>
+  ${R ? "" : smoke(581,322,1,"#ffffff")}
+  ${houseSvg}
+  <rect x="0" y="482" width="800" height="118" fill="url(#sand${u})"/>
+  <path d="M0 482 Q 200 466 420 480 T 800 478 V600 H0 Z" fill="#f9e7bd"/>
+  ${umb(300,528, R ? "#4361ee" : "#e63946", "#ffffff")}
+  ${umb(120,548,"#2a9d8f","#ffffff")}
+  <g stroke="#8a5a33" stroke-width="4"><line x1="470" y1="500" x2="470" y2="566"/><line x1="640" y1="500" x2="640" y2="566"/></g>
+  <path d="M470 504 Q 555 534 640 504" fill="none" stroke="#6b4423" stroke-width="3"/>
+  ${[492,522,552,582,612].map((x,i)=>{
+    const y = 514 + Math.sin((x-470)/170*Math.PI)*13;
+    const cols = ["#e63946","#ffb703","#2ec4b6","#4361ee","#f72585"];
+    return `<polygon points="${x},${R2(y)} ${x+22},${R2(y+2)} ${x+11},${R2(y+24)}" fill="${cols[i]}"/>`;
+  }).join("")}
+  <g>
+    <path d="M716 566 q6 -64 -14 -104" stroke="#8a5a33" stroke-width="11" fill="none" stroke-linecap="round"/>
+    ${[-70,-38,-6,28,58].map(a=>`<path d="M702 462 q ${a} ${-34-Math.abs(a)*.25} ${a*1.7} ${-6+Math.abs(a)*.35}"
+      stroke="#2d9d5f" stroke-width="9" fill="none" stroke-linecap="round"/>`).join("")}
+    <circle cx="694" cy="470" r="9" fill="#7a4a2b"/><circle cx="712" cy="472" r="9" fill="#7a4a2b"/>
+  </g>
+  <g fill="#f4a261">
+    <path d="M196 574 l7 -14 7 14 -15 -5 h16 Z"/><circle cx="520" cy="578" r="6" fill="#e76f51"/>
+    <ellipse cx="430" cy="566" rx="16" ry="7" fill="#ffffff" opacity=".8"/>
+  </g>
+  <g>
+    <ellipse cx="238" cy="560" rx="17" ry="12" fill="#495057"/>
+    <circle cx="254" cy="550" r="10" fill="#495057"/>
+    <polygon points="247,543 250,532 256,541" fill="#495057"/><polygon points="256,541 262,532 263,544" fill="#495057"/>
+    <path d="M222 556 q-18 -4 -14 -22" stroke="#495057" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="257" cy="549" r="2" fill="#ffd60a"/>
+  </g>`;
+}
+
+/* ============================================================
+   LEVEL 2 — Pinewood Dusk (forest camp)
+   diffs: moon phase / tent door / campfire size / owl /
+          lantern light / mushroom / backpack colour
+   ============================================================ */
+function sceneCamp(R, u){
+  const flame = R
+    ? `<path d="M480 512 q-16 -26 0 -46 q16 20 0 46" fill="#ff8500"/>
+       <path d="M480 512 q-8 -14 0 -26 q8 12 0 26" fill="#ffd60a"/>`
+    : `<path d="M480 514 q-30 -44 0 -84 q30 40 0 84" fill="#fb5607"/>
+       <path d="M480 514 q-19 -30 0 -58 q19 28 0 58" fill="#ff8500"/>
+       <path d="M480 514 q-9 -16 0 -32 q9 16 0 32" fill="#ffd60a"/>`;
+  const mushroom = (x,y,s)=>`<g><rect x="${x-4*s}" y="${y}" width="${8*s}" height="${15*s}" rx="${3*s}" fill="#f1fa8c"/>
+    <path d="M ${x-17*s} ${y+2*s} A ${17*s} ${15*s} 0 0 1 ${x+17*s} ${y+2*s} Z" fill="#e63946"/>
+    <circle cx="${x-7*s}" cy="${y-7*s}" r="${3*s}" fill="#fff"/><circle cx="${x+6*s}" cy="${y-10*s}" r="${2.4*s}" fill="#fff"/></g>`;
+  let fireflies = "";
+  [[210,420],[560,380],[620,470],[180,500],[700,420],[350,360],[90,430]].forEach(p=>{
+    fireflies += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#ffe66d" opacity=".9"/>
+                  <circle cx="${p[0]}" cy="${p[1]}" r="10" fill="#ffe66d" opacity=".18"/>`;
+  });
+  let stringLights = `<path d="M120 318 Q 400 392 688 306" fill="none" stroke="#2b2118" stroke-width="3"/>`;
+  for (let i = 0; i <= 10; i++){
+    const t = i/10, x = 120 + 568*t, y = 318 + Math.sin(t*Math.PI)*52 - t*12;
+    const cols = ["#ffd60a","#ff8fa3","#90e0a8","#7cc7ff"];
+    stringLights += `<line x1="${R2(x)}" y1="${R2(y)}" x2="${R2(x)}" y2="${R2(y+11)}" stroke="#2b2118" stroke-width="2.4"/>
+      <circle cx="${R2(x)}" cy="${R2(y+17)}" r="6.5" fill="${cols[i%4]}"/>
+      <circle cx="${R2(x)}" cy="${R2(y+17)}" r="13" fill="${cols[i%4]}" opacity=".2"/>`;
+  }
+  return `
+  <defs>
+    <linearGradient id="dusk${u}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2d5c"/><stop offset=".55" stop-color="#7b4b94"/><stop offset="1" stop-color="#f2a65a"/>
+    </linearGradient>
+    <linearGradient id="ground${u}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e5e3f"/><stop offset="1" stop-color="#173d27"/>
+    </linearGradient>
+    <radialGradient id="fireglow${u}">
+      <stop offset="0" stop-color="#ffb703" stop-opacity=".5"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#dusk${u})"/>
+  ${starsField(12345, 70, 240, "#ffffff")}
+  ${R
+    ? `<mask id="mooncut${u}"><rect width="800" height="600" fill="#fff"/>
+         <circle cx="706" cy="88" r="37" fill="#000"/></mask>
+       <circle cx="682" cy="100" r="42" fill="#f8f4d8" mask="url(#mooncut${u})"/>`
+    : `<circle cx="682" cy="100" r="42" fill="#f8f4d8"/>
+       <circle cx="666" cy="88" r="8" fill="#e6dfba"/><circle cx="696" cy="116" r="6" fill="#e6dfba"/><circle cx="690" cy="80" r="5" fill="#e6dfba"/>`}
+  <path d="M0 330 L150 218 L300 318 L470 200 L640 320 L800 232 V600 H0 Z" fill="#3a3f6e" opacity=".8"/>
+  ${pine(70,430,300,"#1d4a33","#276749")}${pine(150,445,240,"#1d4a33","#2f7d4f")}
+  ${pine(730,440,320,"#1d4a33","#276749")}${pine(655,430,225,"#1d4a33","#2f7d4f")}
+  ${pine(255,420,190,"#245c3d","#35855a")}${pine(545,415,175,"#245c3d","#35855a")}
+  <path d="M0 428 Q 400 392 800 428 V600 H0 Z" fill="url(#ground${u})"/>
+  <ellipse cx="400" cy="528" rx="330" ry="62" fill="#3c7a4e" opacity=".55"/>
+  ${stringLights}
+  <g>
+    <line x1="96" y1="330" x2="150" y2="352" stroke="#4a2f1b" stroke-width="8" stroke-linecap="round"/>
+    <line x1="150" y1="352" x2="150" y2="372" stroke="#2b2118" stroke-width="3.4"/>
+    <rect x="134" y="372" width="32" height="42" rx="7" fill="#343a40"/>
+    <rect x="140" y="378" width="20" height="30" rx="5" fill="${R ? "#5b7a8c" : "#ffd60a"}"/>
+    ${R ? "" : `<circle cx="150" cy="393" r="42" fill="#ffd60a" opacity=".22"/>`}
+    <rect x="142" y="364" width="16" height="9" rx="4" fill="#212529"/>
+  </g>
+  <g>
+    <polygon points="196,512 404,512 300,372" fill="#f4842c"/>
+    <polygon points="196,512 300,372 300,512" fill="#fb923c"/>
+    <polygon points="300,372 404,512 356,512" fill="#e76f51" opacity=".65"/>
+    ${R
+      ? `<polygon points="262,512 338,512 300,428" fill="#f4842c" stroke="#c75b16" stroke-width="4"/>
+         <line x1="300" y1="428" x2="300" y2="512" stroke="#c75b16" stroke-width="4"/>`
+      : `<polygon points="262,512 338,512 300,428" fill="#3d2b1f"/>
+         <polygon points="262,512 300,428 286,512" fill="#f7b267"/>`}
+    <line x1="300" y1="372" x2="300" y2="352" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
+    <polygon points="300,350 330,358 300,367" fill="#2ec4b6"/>
+    <line x1="196" y1="512" x2="162" y2="534" stroke="#d9c7a7" stroke-width="3"/>
+    <line x1="404" y1="512" x2="438" y2="534" stroke="#d9c7a7" stroke-width="3"/>
+  </g>
+  <g>
+    <rect x="368" y="486" width="54" height="66" rx="16" fill="${R ? "#2a9d8f" : "#e63946"}"/>
+    <rect x="380" y="512" width="30" height="30" rx="9" fill="${R ? "#1f7a6e" : "#b31e35"}"/>
+    <path d="M382 486 q13 -18 26 0" fill="none" stroke="#343a40" stroke-width="6"/>
+    <rect x="368" y="500" width="54" height="9" fill="#ffd60a"/>
+  </g>
+  <circle cx="480" cy="500" r="118" fill="url(#fireglow${u})"/>
+  <g>
+    ${[0,1,2,3,4,5,6,7].map(i=>{
+      const a = i/8*Math.PI*2;
+      return `<ellipse cx="${R2(480+Math.cos(a)*56)}" cy="${R2(524+Math.sin(a)*15)}" rx="15" ry="10" fill="#8d99ae"/>`;
+    }).join("")}
+    <rect x="436" y="510" width="88" height="15" rx="7" fill="#7a4a2b" transform="rotate(9 480 517)"/>
+    <rect x="436" y="510" width="88" height="15" rx="7" fill="#8a5a33" transform="rotate(-11 480 517)"/>
+    ${flame}
+    <circle cx="462" cy="452" r="3.4" fill="#ffd60a"/><circle cx="498" cy="436" r="2.8" fill="#ffb703"/>
+    <circle cx="486" cy="414" r="2.4" fill="#ffd60a"/>
+  </g>
+  <g>
+    <rect x="548" y="522" width="118" height="24" rx="12" fill="#8a5a33"/>
+    <circle cx="666" cy="534" r="12" fill="#d9b380"/><circle cx="666" cy="534" r="6" fill="#b08954"/>
+    <rect x="300" y="540" width="104" height="22" rx="11" fill="#7a4a2b"/>
+    <circle cx="300" cy="551" r="11" fill="#d9b380"/><circle cx="300" cy="551" r="5.4" fill="#b08954"/>
+  </g>
+  ${R ? "" : `<g>
+    <line x1="606" y1="330" x2="676" y2="316" stroke="#4a2f1b" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="648" cy="292" rx="25" ry="31" fill="#8a5a33"/>
+    <ellipse cx="648" cy="302" rx="16" ry="20" fill="#e8cfa8"/>
+    <circle cx="638" cy="282" r="10" fill="#ffffff"/><circle cx="658" cy="282" r="10" fill="#ffffff"/>
+    <circle cx="638" cy="283" r="4.6" fill="#212529"/><circle cx="658" cy="283" r="4.6" fill="#212529"/>
+    <polygon points="643,292 653,292 648,300" fill="#ffb703"/>
+    <polygon points="626,268 634,252 642,266" fill="#8a5a33"/><polygon points="654,266 662,252 670,268" fill="#8a5a33"/>
+    <path d="M632 318 l-3 9 M648 320 v9 M664 318 l3 9" stroke="#ffb703" stroke-width="3.6" stroke-linecap="round"/>
+  </g>`}
+  ${mushroom(104,548,1.15)}${R ? "" : mushroom(150,560,.85)}${mushroom(700,556,1)}
+  ${fireflies}
+  <g stroke="#57a773" stroke-width="4" stroke-linecap="round">
+    ${[[70,580],[240,586],[470,584],[610,580],[740,586]].map(p=>
+      `<path d="M${p[0]} ${p[1]} q-4 -16 -12 -22 M${p[0]+8} ${p[1]} q0 -18 6 -26 M${p[0]+16} ${p[1]} q5 -14 14 -20" fill="none"/>`).join("")}
+  </g>`;
+}
+
+/* ============================================================
+   LEVEL 3 — Aurora Village (snowy night)
+   diffs: aurora colour / snowman scarf / lit window /
+          chimney smoke / sled / tree ornaments / lamp light
+   ============================================================ */
+function sceneAurora(R, u){
+  const auroraCols = R ? ["#f72585","#b5179e","#7209b7"] : ["#06d6a0","#2ec4b6","#118ab2"];
+  const cabin = (x,y,w,h,wall,roof,litWin)=>{
+    let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${wall}"/>`;
+    s += `<polygon points="${x-12},${y+6} ${x+w+12},${y+6} ${x+w/2},${y-46}" fill="${roof}"/>`;
+    s += `<polygon points="${x-12},${y+6} ${x+w+12},${y+6} ${x+w/2},${y-46}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round" opacity=".9"/>`;
+    s += `<rect x="${x+w/2-13}" y="${y+h-48}" width="26" height="48" rx="11" fill="#5b3a24"/>`;
+    s += `<circle cx="${x+w/2}" cy="${y+h-30}" r="10" fill="none" stroke="#2d9d5f" stroke-width="5"/>
+          <circle cx="${x+w/2}" cy="${y+h-20}" r="3.4" fill="#e63946"/>`;
+    [[x+16,y+26],[x+w-38,y+26]].forEach((wn,i)=>{
+      const lit = litWin(i);
+      s += `<rect x="${wn[0]}" y="${wn[1]}" width="22" height="26" rx="3"
+        fill="${lit ? "#ffd166" : "#274156"}" stroke="#ffffff" stroke-width="3"/>
+        <line x1="${wn[0]+11}" y1="${wn[1]}" x2="${wn[0]+11}" y2="${wn[1]+26}" stroke="#ffffff" stroke-width="2.4"/>`;
+    });
+    return s;
+  };
+  const ornaments = R ? "" : [[104,382],[128,410],[92,438],[136,452],[110,478],[84,486],[146,492]]
+    .map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${["#e63946","#ffd60a","#4361ee","#f72585"][i%4]}" stroke="#fff" stroke-width="1.6"/>`).join("");
+  return `
+  <defs>
+    <linearGradient id="night${u}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1026"/><stop offset=".6" stop-color="#1b2a52"/><stop offset="1" stop-color="#2c4a73"/>
+    </linearGradient>
+    <linearGradient id="snowg${u}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#night${u})"/>
+  ${starsField(777, 110, 300, "#ffffff")}
+  <g opacity=".55">
+    <path d="M-20 150 Q 200 40 420 96 T 830 60 L830 0 L-20 0 Z" fill="${auroraCols[0]}"/>
+    <path d="M-20 190 Q 220 84 440 132 T 830 104 L830 30 Q 560 66 380 40 T -20 96 Z" fill="${auroraCols[1]}" opacity=".75"/>
+    <path d="M-20 226 Q 260 128 480 168 T 830 146 L830 92 Q 580 118 400 88 T -20 150 Z" fill="${auroraCols[2]}" opacity=".55"/>
+  </g>
+  <circle cx="96" cy="88" r="34" fill="#f8f4d8"/>
+  <circle cx="84" cy="78" r="7" fill="#e6dfba"/><circle cx="108" cy="100" r="5" fill="#e6dfba"/>
+  <path d="M0 360 L140 238 L262 340 L400 222 L540 344 L668 252 L800 348 V600 H0 Z" fill="#33507a"/>
+  <path d="M140 238 L186 276 L156 288 L128 268 L104 282 Z" fill="#ffffff"/>
+  <path d="M400 222 L452 266 L416 280 L388 258 L360 274 Z" fill="#ffffff"/>
+  <path d="M668 252 L706 286 L680 296 L656 278 L636 290 Z" fill="#ffffff"/>
+  ${pine(196,452,210,"#14532d","#1e6b45",true)}${pine(612,448,196,"#14532d","#1e6b45",true)}
+  ${pine(330,438,150,"#175c36","#22734c",true)}
+  <path d="M0 452 Q 400 420 800 452 V600 H0 Z" fill="url(#snowg${u})"/>
+  <rect x="506" y="352" width="17" height="38" fill="#7a4a2b"/>
+  ${R ? "" : smoke(514,344,.92,"#eaf4ff")}
+  ${cabin(196,408,128,96,"#a9714b","#7a3b2e", i => i===0 ? !R : true)}
+  ${cabin(452,392,142,112,"#8a5a44","#5b3a5e", () => true)}
+  <g>
+    ${pine(112,540,235,"#14532d","#1e7a4a",true)}
+    ${ornaments}
+    ${R ? "" : `<polygon points="112,318 118,334 135,334 121,344 126,360 112,350 98,360 103,344 89,334 106,334" fill="#ffd60a" stroke="#ffb703" stroke-width="2"/>`}
+  </g>
+  <g>
+    <line x1="428" y1="470" x2="428" y2="548" stroke="#343a40" stroke-width="7" stroke-linecap="round"/>
+    <path d="M428 470 q0 -20 20 -20" fill="none" stroke="#343a40" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="452" cy="456" r="13" fill="${R ? "#5b7a8c" : "#ffd60a"}" stroke="#343a40" stroke-width="4"/>
+    ${R ? "" : `<circle cx="452" cy="456" r="46" fill="#ffd60a" opacity=".2"/>
+                <ellipse cx="452" cy="552" rx="52" ry="10" fill="#ffe9a8" opacity=".65"/>`}
+  </g>
+  <g>
+    <ellipse cx="662" cy="540" rx="52" ry="42" fill="#ffffff"/>
+    <ellipse cx="662" cy="472" rx="38" ry="34" fill="#ffffff"/>
+    <circle cx="662" cy="420" r="27" fill="#ffffff"/>
+    <circle cx="652" cy="414" r="3.6" fill="#212529"/><circle cx="672" cy="414" r="3.6" fill="#212529"/>
+    <polygon points="662,420 692,426 662,431" fill="#fb8500"/>
+    <path d="M650 436 q12 8 24 0" fill="none" stroke="#212529" stroke-width="3" stroke-linecap="round"/>
+    <rect x="634" y="444" width="56" height="15" rx="7" fill="${R ? "#4361ee" : "#e63946"}"/>
+    <rect x="676" y="456" width="15" height="38" rx="6" fill="${R ? "#4361ee" : "#e63946"}"/>
+    <circle cx="662" cy="478" r="4.4" fill="#212529"/><circle cx="662" cy="496" r="4.4" fill="#212529"/>
+    <path d="M628 466 q-40 -18 -54 -46 M696 466 q38 -24 44 -54" stroke="#7a4a2b" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <rect x="636" y="382" width="52" height="11" rx="5" fill="#343a40"/>
+    <rect x="646" y="348" width="32" height="38" rx="4" fill="#212529"/>
+    <rect x="646" y="376" width="32" height="9" fill="#c9184a"/>
+  </g>
+  ${R ? "" : `<g>
+    <path d="M500 560 h104 M500 560 q-16 2 -18 -12" stroke="#9c6644" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <rect x="512" y="532" width="84" height="13" rx="6" fill="#c9184a"/>
+    <line x1="524" y1="545" x2="520" y2="560" stroke="#7a4a2b" stroke-width="6"/>
+    <line x1="584" y1="545" x2="588" y2="560" stroke="#7a4a2b" stroke-width="6"/>
+    <rect x="534" y="508" width="42" height="26" rx="5" fill="#2a9d8f"/>
+    <line x1="555" y1="508" x2="555" y2="534" stroke="#ffd60a" stroke-width="5"/>
+    <line x1="534" y1="521" x2="576" y2="521" stroke="#ffd60a" stroke-width="5"/>
+  </g>`}
+  <g fill="#bcd6ee">
+    ${[[250,556],[282,570],[316,584],[392,566],[424,582]].map(p=>
+      `<ellipse cx="${p[0]}" cy="${p[1]}" rx="11" ry="5.4" transform="rotate(-14 ${p[0]} ${p[1]})"/>`).join("")}
+  </g>
+  <g stroke="#8a5a33" stroke-width="6" stroke-linecap="round">
+    <line x1="16" y1="520" x2="16" y2="562"/><line x1="64" y1="514" x2="64" y2="556"/>
+    <line x1="4" y1="532" x2="78" y2="526"/>
+  </g>
+  ${starsField(4242, 46, 560, "#ffffff")}`;
+}
+
+const LEVELS = [
+  { name:"Harbor Morning", scene:sceneHarbor, diffs:[
+    {x:690,y:92, r:64,label:"The sun lost its rays"},
+    {x:168,y:198,r:54,label:"The lighthouse beam went out"},
+    {x:448,y:307,r:38,label:"The boat's flag is missing"},
+    {x:654,y:393,r:38,label:"A house window went dark"},
+    {x:518,y:152,r:42,label:"A seagull flew away"},
+    {x:300,y:500,r:60,label:"The beach umbrella changed colour"},
+    {x:602,y:296,r:50,label:"The chimney smoke vanished"}
+  ]},
+  { name:"Pinewood Dusk", scene:sceneCamp, diffs:[
+    {x:682,y:100,r:58,label:"The moon turned into a crescent"},
+    {x:300,y:470,r:56,label:"The tent door is zipped shut"},
+    {x:480,y:472,r:54,label:"The campfire burned down"},
+    {x:648,y:292,r:48,label:"The owl left its branch"},
+    {x:150,y:393,r:46,label:"The lantern went out"},
+    {x:150,y:552,r:42,label:"A mushroom disappeared"},
+    {x:395,y:518,r:46,label:"The backpack changed colour"}
+  ]},
+  { name:"Aurora Village", scene:sceneAurora, diffs:[
+    {x:380,y:95, r:80,label:"The aurora changed colour"},
+    {x:662,y:452,r:48,label:"The snowman's scarf changed colour"},
+    {x:223,y:447,r:40,label:"A cabin window went dark"},
+    {x:532,y:312,r:50,label:"The chimney smoke vanished"},
+    {x:552,y:538,r:58,label:"The sled is gone"},
+    {x:112,y:440,r:64,label:"The pine tree lost its ornaments"},
+    {x:452,y:456,r:44,label:"The street lamp went out"}
+  ]}
+];
+
+/* ---------- state ---------- */
+const params = new URLSearchParams(location.search);
+const DEMO = Math.max(0, Math.min(7, parseInt(params.get("demo") || "0", 10) || 0));
+let levelIdx = Math.max(0, Math.min(2, (parseInt(params.get("level") || "1", 10) || 1) - 1));
+let found = new Set(), mistakes = 0, hintsLeft = 3, penaltySec = 0;
+let startAt = null, elapsedBase = 0, timerId = null, won = false, soundOn = true;
+const cleared = new Set();
+let cursor = { panel:"L", x:400, y:300, visible:false };
+
+const $ = id => document.getElementById(id);
+const stageL = $("stageL"), stageR = $("stageR");
+
+/* ---------- sound (WebAudio, no assets) ---------- */
+let audioCtx = null;
+function beep(freq, dur, type, gain, when){
+  if (!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + (when || 0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || .12, t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + .02);
+  }catch(e){ /* audio unavailable: stay silent */ }
+}
+const sndFound = () => { beep(880,.14,"sine",.14); beep(1318,.22,"sine",.12,.09); };
+const sndWrong = () => beep(160,.22,"sawtooth",.07);
+const sndHint  = () => beep(1046,.16,"triangle",.1);
+const sndWin   = () => [523,659,784,1046].forEach((f,i)=>beep(f,.3,"triangle",.13,i*.13));
+
+/* ---------- rendering ---------- */
+function svgMarkup(side){
+  const lvl = LEVELS[levelIdx];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img"
+      aria-label="${lvl.name} ${side==="L" ? "original" : "twin"} picture">
+    ${lvl.scene(side === "R", side)}
+    <g class="markers"></g><g class="fx"></g><g class="cursorLayer"></g>
+  </svg>`;
+}
+function markerSvg(d){
+  const bx = d.x + d.r * .72, by = d.y - d.r * .72;
+  return `<g class="marker">
+    <circle class="marker-ring" cx="${d.x}" cy="${d.y}" r="${d.r}"/>
+    <circle class="marker-ring2" cx="${d.x}" cy="${d.y}" r="${d.r}"/>
+    <circle class="marker-badge" cx="${R2(bx)}" cy="${R2(by)}" r="14"/>
+    <path class="marker-check" d="M ${R2(bx-6)} ${R2(by)} l 4.4 4.6 l 7.6 -8.6"/>
+  </g>`;
+}
+function drawMarkers(){
+  const lvl = LEVELS[levelIdx];
+  const html = [...found].map(i => markerSvg(lvl.diffs[i])).join("");
+  document.querySelectorAll(".markers").forEach(g => g.innerHTML = html);
+}
+function drawCursor(){
+  document.querySelectorAll(".cursorLayer").forEach(g => g.innerHTML = "");
+  if (!cursor.visible || won) return;
+  const stage = cursor.panel === "L" ? stageL : stageR;
+  const layer = stage.querySelector(".cursorLayer");
+  if (layer) layer.innerHTML =
+    `<circle class="kb-cursor" cx="${cursor.x}" cy="${cursor.y}" r="30"/>
+     <circle class="kb-dot" cx="${cursor.x}" cy="${cursor.y}" r="3.6"/>`;
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec));
+  return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0");
+}
+function elapsed(){
+  return elapsedBase + (startAt ? (Date.now() - startAt)/1000 : 0) + penaltySec;
+}
+function updateHud(){
+  const total = LEVELS[levelIdx].diffs.length;
+  $("hudTime").textContent = fmtTime(elapsed());
+  $("hudFound").innerHTML = `${found.size}<small> / ${total}</small>`;
+  $("hudRemain").textContent = total - found.size;
+  $("hudMiss").textContent = mistakes;
+  $("hintCount").textContent = hintsLeft;
+  $("hintBtn").disabled = hintsLeft <= 0 || won;
+  $("progressFill").style.width = (found.size/total*100) + "%";
+  $("progressCap").textContent = won
+    ? "All differences found — level cleared!"
+    : `${total - found.size} difference${total-found.size===1?"":"s"} still hiding in the twin picture.`;
+}
+function toast(msg, kind){
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show " + (kind || "");
+  clearTimeout(toast._id);
+  toast._id = setTimeout(()=> t.className = "toast", 2100);
+}
+function renderTabs(){
+  $("levelTabs").innerHTML = LEVELS.map((l,i)=>
+    `<button type="button" class="level-btn ${i===levelIdx?"active":""}" data-level="${i}">
+       ${i+1}. ${l.name}${cleared.has(i) ? '<span class="done">✓</span>' : ""}
+     </button>`).join("");
+  document.querySelectorAll(".level-btn").forEach(b =>
+    b.addEventListener("click", ()=> loadLevel(parseInt(b.dataset.level,10))));
+}
+function loadLevel(idx){
+  levelIdx = idx;
+  found = new Set(); mistakes = 0; hintsLeft = 3; penaltySec = 0;
+  elapsedBase = 0; startAt = null; won = false;
+  cursor = { panel:"L", x:400, y:300, visible:false };
+  $("overlay").classList.remove("show");
+  $("sceneNameL").textContent = LEVELS[idx].name;
+  $("sceneNameR").textContent = LEVELS[idx].name;
+  stageL.innerHTML = svgMarkup("L");
+  stageR.innerHTML = svgMarkup("R");
+  bindStage(stageL, "L"); bindStage(stageR, "R");
+  renderTabs(); drawMarkers(); drawCursor();
+  if (DEMO > 0){
+    for (let i = 0; i < DEMO; i++) found.add(i);
+    mistakes = 1; elapsedBase = 47; drawMarkers();
+  }
+  updateHud();
+  clearInterval(timerId);
+  timerId = setInterval(()=>{ if (!won && DEMO === 0) updateHud(); }, 250);
+}
+
+/* ---------- gameplay ---------- */
+function ensureTimer(){
+  if (!startAt && !won && DEMO === 0) startAt = Date.now();
+}
+function guess(panel, x, y){
+  if (won) return;
+  ensureTimer();
+  const lvl = LEVELS[levelIdx];
+  let best = -1, bestDist = Infinity;
+  lvl.diffs.forEach((d,i)=>{
+    if (found.has(i)) return;
+    const dist = Math.hypot(x - d.x, y - d.y);
+    if (dist <= d.r && dist < bestDist){ best = i; bestDist = dist; }
+  });
+  if (best >= 0){
+    found.add(best);
+    drawMarkers(); sndFound();
+    const left = lvl.diffs.length - found.size;
+    toast(left > 0 ? `Found it! ${lvl.diffs[best].label}. ${left} to go.` : "That's the last one!", "good");
+    updateHud();
+    if (left === 0) winLevel();
+  } else {
+    mistakes++; penaltySec += 5; sndWrong();
+    const stage = panel === "L" ? stageL : stageR;
+    const fx = stage.querySelector(".fx");
+    if (fx){
+      const id = "wx" + Date.now();
+      fx.insertAdjacentHTML("beforeend",
+        `<g id="${id}"><line class="wrong-x" x1="${x-15}" y1="${y-15}" x2="${x+15}" y2="${y+15}"/>
+         <line class="wrong-x" x1="${x+15}" y1="${y-15}" x2="${x-15}" y2="${y+15}"/></g>`);
+      setTimeout(()=>{ const n = document.getElementById(id); if (n) n.remove(); }, 850);
+    }
+    const fig = panel === "L" ? $("panelL") : $("panelR");
+    fig.classList.remove("shake"); void fig.offsetWidth; fig.classList.add("shake");
+    toast("Not a difference — +5 seconds.", "bad");
+    updateHud();
+  }
+}
+function bindStage(stage, panel){
+  const svg = stage.querySelector("svg");
+  svg.addEventListener("click", e=>{
+    const r = svg.getBoundingClientRect();
+    guess(panel, (e.clientX - r.left)/r.width*W, (e.clientY - r.top)/r.height*H);
+  });
+}
+function useHint(){
+  if (won || hintsLeft <= 0) return;
+  ensureTimer();
+  const lvl = LEVELS[levelIdx];
+  const remaining = lvl.diffs.map((d,i)=>i).filter(i=>!found.has(i));
+  if (!remaining.length) return;
+  hintsLeft--; penaltySec += 10; sndHint();
+  const d = lvl.diffs[remaining[Math.floor(Math.random()*remaining.length)]];
+  document.querySelectorAll(".fx").forEach(fx=>{
+    const id = "hint" + Date.now() + Math.random().toString(36).slice(2,7);
+    fx.insertAdjacentHTML("beforeend",
+      `<circle id="${id}" class="hint-ring" cx="${d.x}" cy="${d.y}" r="${d.r + 14}"/>`);
+    setTimeout(()=>{ const n = document.getElementById(id); if (n) n.remove(); }, 1550);
+  });
+  toast("Hint used — +10 seconds. Look inside the ring!", "");
+  updateHud();
+}
+function winLevel(){
+  won = true;
+  elapsedBase = elapsed(); startAt = null;
+  cleared.add(levelIdx);
+  renderTabs(); updateHud(); drawCursor(); sndWin();
+  const secs = Math.floor(elapsedBase);
+  const score = Math.max(100, 1000 - secs*2 - mistakes*50 - (3-hintsLeft)*75);
+  const stars = (mistakes === 0 && secs <= 120) ? 3 : (mistakes <= 3 && secs <= 240) ? 2 : 1;
+  $("winStars").innerHTML = "★".repeat(stars) + `<span class="off">${"★".repeat(3-stars)}</span>`;
+  $("winTitle").textContent = levelIdx === LEVELS.length-1 ? "You cleared every scene!" : "Level cleared!";
+  $("winText").textContent =
+    `${LEVELS[levelIdx].name} solved in ${fmtTime(secs)} with ${mistakes} mistake${mistakes===1?"":"s"} ` +
+    `and ${3-hintsLeft} hint${3-hintsLeft===1?"":"s"} used.`;
+  $("winScore").textContent = score;
+  $("nextBtn").textContent = levelIdx === LEVELS.length-1 ? "Play again from level 1" : "Next level →";
+  setTimeout(()=> $("overlay").classList.add("show"), 650);
+}
+
+/* ---------- controls ---------- */
+$("hintBtn").addEventListener("click", useHint);
+$("restartBtn").addEventListener("click", ()=> loadLevel(levelIdx));
+$("replayBtn").addEventListener("click", ()=> loadLevel(levelIdx));
+$("nextBtn").addEventListener("click", ()=> loadLevel((levelIdx + 1) % LEVELS.length));
+$("soundBtn").addEventListener("click", ()=>{
+  soundOn = !soundOn;
+  $("soundBtn").textContent = "Sound: " + (soundOn ? "On" : "Off");
+  $("soundBtn").setAttribute("aria-pressed", String(soundOn));
+  if (soundOn) sndHint();
+});
+document.addEventListener("keydown", e=>{
+  const step = e.shiftKey ? 5 : 20;
+  const k = e.key;
+  if (k === "Tab"){ e.preventDefault(); cursor.panel = cursor.panel === "L" ? "R" : "L"; cursor.visible = true; }
+  else if (k.startsWith("Arrow")){
+    e.preventDefault(); cursor.visible = true;
+    if (k === "ArrowLeft")  cursor.x = Math.max(0, cursor.x - step);
+    if (k === "ArrowRight") cursor.x = Math.min(W, cursor.x + step);
+    if (k === "ArrowUp")    cursor.y = Math.max(0, cursor.y - step);
+    if (k === "ArrowDown")  cursor.y = Math.min(H, cursor.y + step);
+  }
+  else if (k === "Enter" || k === " "){
+    if (document.activeElement && document.activeElement.tagName === "BUTTON" && !cursor.visible) return;
+    e.preventDefault(); cursor.visible = true;
+    guess(cursor.panel, cursor.x, cursor.y);
+  }
+  else if (k === "h" || k === "H") useHint();
+  else if (k === "r" || k === "R") loadLevel(levelIdx);
+  else if (["1","2","3"].includes(k)) loadLevel(parseInt(k,10) - 1);
+  else return;
+  drawCursor();
+});
+
+loadLevel(levelIdx);
+</script>
+</body>
+</html>
